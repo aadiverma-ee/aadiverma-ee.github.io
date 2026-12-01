@@ -96,12 +96,13 @@
 
 // Looping clips: play only while on screen; with reduced motion, show controls instead of autoplay.
 (function () {
-  var vids = [].slice.call(document.querySelectorAll('.fig video'));
+  var vids = [].slice.call(document.querySelectorAll('.fig video:not([data-drive-video])'));
   if (!vids.length) return;
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   vids.forEach(function (v) {
     v.muted = true;
-    if (still || !('IntersectionObserver' in window)) { v.controls = true; return; }
+    if (still) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; return; }
+    if (!('IntersectionObserver' in window)) { v.controls = true; return; }
     new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
@@ -109,4 +110,71 @@
       });
     }, { rootMargin: '200px 0px' }).observe(v);
   });
+})();
+
+// Corn-run player: plays the recorded clip, shows the logged drum speeds in step with it,
+// and lets the pad or the arrow keys replay one move. It never talks to the real rover.
+(function () {
+  var box = document.querySelector('[data-drive]'), dataEl = document.getElementById('corn-run');
+  if (!box || !dataEl) return;
+  var v = box.querySelector('video'), D;
+  try { D = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  if (!v || !D || !D.seg) return;
+  var tag = box.querySelector('[data-tag]'), outL = box.querySelector('[data-l]'), outR = box.querySelector('[data-r]'), hint = box.querySelector('[data-hint]');
+  var btns = [].slice.call(box.querySelectorAll('[data-move]')), whole = box.querySelector('[data-whole]'), screen = box.querySelector('.drive__screen');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var move = null, stopAt = 0, armed = false, held = still, raf = 0;
+  var KEYS = { ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right' };
+  v.controls = false; v.muted = true;
+  function segAt(t) { for (var i = 0; i < D.seg.length; i++) if (t >= D.seg[i].a && t < D.seg[i].b) return D.seg[i]; return null; }
+  function paint() {
+    var t = v.currentTime || 0, s = segAt(t), i = Math.max(0, Math.min(D.rpm.length - 1, Math.round(t / D.dt)));
+    if (move && s && s.k !== move) s = null;      // while one move replays, never flash a neighbouring move's label
+    if (tag) tag.textContent = s ? s.label : 'Stopped';
+    box.setAttribute('data-state', s ? s.k : 'stop');
+    if (outL) outL.textContent = D.rpm[i][0];
+    if (outR) outR.textContent = D.rpm[i][1];
+    btns.forEach(function (b) { b.classList.toggle('on', !!s && b.getAttribute('data-move') === s.k); });
+  }
+  function tick() {
+    paint();
+    if (move && v.currentTime >= stopAt) { v.pause(); try { v.currentTime = stopAt; } catch (e) {} return; }   // settle on the move's last frame
+    if (!v.paused) raf = requestAnimationFrame(tick);
+  }
+  function go() { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
+  function play(k) {
+    var s = null; D.seg.forEach(function (x) { if (x.k === k) s = x; });
+    if (!s) return;
+    move = k; held = true; v.loop = false; stopAt = s.play[1];
+    try { v.currentTime = s.play[0]; } catch (e) {}
+    go();
+  }
+  function playAll(fromStart) { move = null; held = false; v.loop = true; if (fromStart) { try { v.currentTime = 0; } catch (e) {} } go(); }
+  function arm(on) {
+    armed = on; box.classList.toggle('armed', on);
+    if (hint) hint.textContent = on ? 'Arrow keys replay each move. Esc lets go.' : 'Click here, then use the arrow keys.';
+  }
+  v.addEventListener('play', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+  v.addEventListener('pause', paint); v.addEventListener('seeked', paint); v.addEventListener('loadedmetadata', paint);
+  btns.forEach(function (b) { b.addEventListener('click', function () { play(b.getAttribute('data-move')); }); });
+  if (whole) whole.addEventListener('click', function () { playAll(true); });
+  if (screen) screen.addEventListener('click', function () { if (v.paused) { if (move) playAll(false); else { held = false; go(); } } else { held = true; v.pause(); } });
+  box.addEventListener('pointerdown', function () { arm(true); });
+  box.addEventListener('focusin', function () { arm(true); });
+  document.addEventListener('pointerdown', function (e) { if (armed && !box.contains(e.target)) arm(false); });
+  document.addEventListener('keydown', function (e) {
+    if (!armed || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') { arm(false); if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); return; }
+    var k = KEYS[e.key]; if (!k) return;
+    e.preventDefault(); play(k);
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { if (!held) go(); }
+        else { v.pause(); if (armed) arm(false); }
+      });
+    }, { threshold: 0.35 }).observe(box);
+  } else v.controls = true;
+  paint();
 })();
