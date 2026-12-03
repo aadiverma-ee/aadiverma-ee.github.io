@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta name="robots" content="noindex, nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><script>if(location.search.indexOf("skin=grain")>=0)document.documentElement.className+=" grain"</script><meta name="robots" content="noindex, nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Rover V1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -105,6 +105,19 @@ html, body { height: 100%; overflow: hidden; background: #e3e7e2 !important; }
 .h-ui button[aria-pressed="true"] { background: linear-gradient(#17181a, #0c0d0e); color: #eef3ee; box-shadow: 0 3px 0 #000, 0 8px 14px -6px #0006; }
 .h-ui button:focus-visible { outline: 2px solid #0e4634; outline-offset: 3px; }
 .loadbar { left: 50% !important; right: auto !important; transform: translateX(-50%); bottom: 76px !important; width: min(320px, 70%); }
+/* "Grain Rover" product-page skin (viewer-rover.html?skin=grain): transparent, so the page behind shows through */
+html.grain { color-scheme: light !important; --font-body: "Archivo", system-ui, sans-serif; --accent: #25282b; --line: #25282b33; }
+html.grain, html.grain body { background: transparent !important; }
+html.grain .viewer { background: transparent !important; }
+html.grain .h-hint { display: none; }
+html.grain .fallback { font: 500 15px/1.4 var(--font-body); color: #6b6f72; }
+html.grain .loadbar { color: #6b6f72; font: 500 13px/1.4 var(--font-body); }
+html.grain .h-ui { bottom: 22px; }
+html.grain .h-ui button { min-height: 46px; padding: 0 24px; border-radius: 10px; font: 700 15px/1 var(--font-body); font-stretch: 112%; color: #25282b; background: #f5c21b; box-shadow: 0 3px 0 #b98f06; }
+html.grain .h-ui button:active { box-shadow: 0 1px 0 #b98f06; }
+html.grain .h-ui button[aria-pressed="true"] { background: #25282b; color: #f3f0e8; box-shadow: 0 3px 0 #000; }
+html.grain .h-ui button:focus-visible { outline: 2px solid #25282b; outline-offset: 3px; }
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url("archivo-latin-wdth-normal.woff2") format("woff2"); }
 </style>
 
 <div class="page">
@@ -386,6 +399,7 @@ document.querySelectorAll('#views button').forEach(b => b.addEventListener('clic
   goView(b.dataset.view); document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-pressed', x === b));
 }));
 camera.position.set(...VIEWS.iso[0]); controls.target.set(...VIEWS.iso[1]);
+if (document.documentElement.classList.contains('grain')) { const wide = innerWidth / innerHeight > 1.15, up = wide ? 50 : 6; controls.target.y += up; camera.position.sub(controls.target).multiplyScalar(wide ? 1.32 : 1.04).add(controls.target); camera.position.y += up; }
 
 let showDims = false, inside = false, moves = false, ex = 0, exTarget = 0, picked = null, selRow = -1;
 const rowHidden = new Set(), keyHidden = new Set();

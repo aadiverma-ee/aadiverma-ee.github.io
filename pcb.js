@@ -178,3 +178,90 @@
   } else v.controls = true;
   paint();
 })();
+
+// Product page: a statement whose words light up as it scrolls in, and the parts scene.
+// Parts scene: a picture beside two short lists. Hovering a list item lights its marker. If the frames load,
+// the picture comes apart as the page scrolls from the first list to the second; if not, two still pictures show the same thing.
+(function () {
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var jobs = [], queued = false;
+  function run() { queued = false; for (var i = 0; i < jobs.length; i++) jobs[i](); }
+  function kick() { if (!queued) { queued = true; requestAnimationFrame(run); } }
+  function watch(fn) { jobs.push(fn); if (jobs.length === 1) { addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); } fn(); }
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  var say = document.querySelector('[data-reveal]');
+  if (say && !still) {
+    var wds = [].slice.call(say.querySelectorAll('.wd')), lit = -1;
+    say.classList.add('rv');
+    watch(function () {
+      var r = say.getBoundingClientRect(), vh = innerHeight;
+      var n = Math.round(clamp((vh * 0.9 - r.top) / (vh * 0.45 + r.height * 0.5)) * wds.length);
+      if (n === lit) return;
+      lit = n;
+      for (var i = 0; i < wds.length; i++) wds[i].classList.toggle('on', i < n);
+    });
+  }
+
+  var root = document.querySelector('[data-parts]'), dataEl = document.getElementById('parts-data');
+  if (!root || !dataEl) return;
+  // hover, focus or tap a list item (or a marker) to light the pair
+  function hot(k, on) { [].forEach.call(root.querySelectorAll('[data-k="' + k + '"]'), function (e) { e.classList.toggle('hot', on); }); }
+  [].forEach.call(root.querySelectorAll('.plist [data-k]'), function (li) {
+    var k = li.getAttribute('data-k');
+    li.addEventListener('pointerenter', function () { hot(k, true); });
+    li.addEventListener('pointerleave', function () { hot(k, false); });
+    li.addEventListener('focus', function () { hot(k, true); });
+    li.addEventListener('blur', function () { hot(k, false); });
+  });
+
+  if (still || !window.fetch) return;
+  if (navigator.connection && navigator.connection.saveData) return;      // data-saver on: keep the still pictures, skip the frames
+  var D; try { D = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  var stage = root.querySelector('.parts__stage'), listA = root.querySelector('.plist--a'), listB = root.querySelector('.plist--b');
+  var dotsA = root.querySelector('.parts__stage .dots[data-set="a"]'), dotsB = root.querySelector('.parts__stage .dots[data-set="b"]');
+  if (!stage || !listA || !listB || !dotsA || !dotsB) return;
+  function below() { return root.getBoundingClientRect().top > innerHeight; }
+  function load() {
+    fetch(root.getAttribute('data-src')).then(function (r) { if (!r.ok) throw new Error('frames'); return r.text(); }).then(function (txt) {
+      var lines = txt.split('\n');
+      if (lines.length < D.n) return;
+      var imgs = lines.slice(0, D.n).map(function (l) { var im = new Image(); im.decoding = 'async'; im.src = 'data:image/webp;base64,' + l; return im; });
+      var go = function () {
+        if (below()) { live(imgs); return; }
+        // the visitor is already here: switching layout now would move the page under them, so wait until the scene is below the window again
+        var later = function () { if (below()) { removeEventListener('scroll', later); live(imgs); } };
+        addEventListener('scroll', later, { passive: true });
+      };
+      if (imgs[0].decode) imgs[0].decode().then(go, go); else imgs[0].onload = go;
+    }).catch(function () {});
+  }
+  function live(imgs) {
+    var cv = document.createElement('canvas'); cv.width = D.w; cv.height = D.h; cv.setAttribute('aria-hidden', 'true');
+    stage.insertBefore(cv, dotsA);
+    dotsB.hidden = false;
+    root.classList.add('parts--live');
+    var ctx = cv.getContext('2d'), cur = -1, last = D.n - 1;
+    function place(ol, keys, f) {
+      keys.forEach(function (k, i) {
+        var tr = D.tracks[k], j = tr.length === D.split ? Math.min(f, D.split - 1) : Math.max(0, Math.min(f - D.split, tr.length - 1)), li = ol.children[i];
+        li.style.left = tr[j][0] / 10 + '%'; li.style.top = tr[j][1] / 10 + '%';
+      });
+    }
+    watch(function () {
+      var ra = listA.getBoundingClientRect(), rb = listB.getBoundingClientRect();
+      if (rb.bottom < -400 || ra.top > innerHeight + 400) return;
+      // where the reader's eye is: the middle of the window beside the picture, lower down when the picture sits above the lists
+      var side = stage.getBoundingClientRect().right < ra.left + 4, line = side ? innerHeight * 0.5 : innerHeight * 0.72;
+      var ca = (ra.top + ra.bottom) / 2, cb = (rb.top + rb.bottom) / 2;
+      var p = clamp((line - ca) / (cb - ca)), f = Math.round(p * last);
+      if (f !== cur) { var im = imgs[f]; if (im && im.complete && im.naturalWidth) { ctx.drawImage(im, 0, 0, D.w, D.h); cur = f; } }
+      var a = cur <= 2, b = cur >= last - 1;
+      dotsA.classList.toggle('show', a); dotsB.classList.toggle('show', b);
+      if (a) place(dotsA, D.a, cur);
+      if (b) place(dotsB, D.b, cur);
+      listA.classList.toggle('dim', !a && cur > 6); listB.classList.toggle('dim', !b);
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(load, 500); else addEventListener('load', function () { setTimeout(load, 500); });
+})();

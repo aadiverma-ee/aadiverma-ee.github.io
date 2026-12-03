@@ -3,122 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rover V1: a screw-drive rover for grain bins, built by Aadi Verma</title>
-<meta name="description" content="A test rover that crawls on stored corn on two screw drums. A live 3D model, the first drive on corn, and the build and bench-test numbers.">
+<title>Grain Rover V1: a small robot that drives on stored corn</title>
+<meta name="description" content="Grain Rover V1 is a prototype screw-drive robot that drives on stored corn. Spin the 3D model, watch it drive, and scroll to take it apart. Designed and built by Aadi Verma.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rover V1: a screw-drive rover for grain bins, built by Aadi Verma">
-<meta property="og:description" content="A test rover that crawls on stored corn on two screw drums. A live 3D model, the first drive on corn, and the build and bench-test numbers.">
+<meta property="og:title" content="Grain Rover V1: a small robot that drives on stored corn">
+<meta property="og:description" content="Grain Rover V1 is a prototype screw-drive robot that drives on stored corn. Spin the 3D model, watch it drive, and scroll to take it apart. Designed and built by Aadi Verma.">
 <meta property="og:image" content="https://aadiverma-ee.github.io/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#eeebe2">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="pcb.css?v=1130">
+<link rel="preload" href="archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="grain.css?v=1206">
 </head>
-<body style="--w: #ef4444">
-<div class="bench"><div class="board">
-  <span class="hole a"></span><span class="hole b"></span><span class="hole c"></span><span class="hole d"></span>
-  <header class="hdr page-hdr">
-    <a class="home" href="index.html">Aadi Verma</a>
-    <nav class="pins" aria-label="Projects"><a href="rover.html" style="--c: #ef4444" aria-current="page"><span class="pill"><span class="bands"><b style="--b: #d93a32"></b><b style="--b: #d93a32"></b></span>Rover<b class="tol"></b></span></a><a href="research.html" style="--c: #4f9dff"><span class="pill"><span class="bands"><b style="--b: #3d7fe0"></b><b style="--b: #8a8f95"></b></span>Research<b class="tol"></b></span></a><a href="arm.html" style="--c: #ffd23f"><span class="pill"><span class="bands"><b style="--b: #f2c400"></b><b style="--b: #7a4fb5"></b></span>Arm<b class="tol"></b></span></a><a href="lidar.html" style="--c: #f4f4f1"><span class="pill"><span class="bands"><b style="--b: #f6f6f1"></b><b style="--b: #6b3f1d"></b></span>Scanner<b class="tol"></b></span></a></nav>
-    <a class="sw" href="mailto:verma203@purdue.edu"><b></b>Email Aadi</a>
-  </header>
-  <main>
-    <section class="hero" id="top" aria-labelledby="hero-h">
-      <div class="hero__head">
-        <p class="silk">P1 · Built and driven on corn</p>
-        <h1 id="hero-h">Grain-bin rover on two screw drums</h1>
-        <p class="lead">A robot that drives on stored corn and breaks up crusts, so nobody climbs into the bin. I designed, printed and wired the first rover, 397 mm long, and drove it on a tote of corn.</p>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="bar__home" href="index.html"><span aria-hidden="true">&#8249;</span>Aadi Verma's portfolio</a>
+  <a class="btn btn--line" href="mailto:verma203@purdue.edu">Email Aadi</a>
+</header>
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="hero__text">
+      <h1 class="mark" id="hero-h"><span>Grain Rover</span> <b class="plate">V1<small>prototype</small></b></h1>
+      <p class="promise">A small robot that drives on stored corn.</p>
+    </div>
+    <div class="hero__stage"><p class="hero__wait">Loading the 3D model</p><iframe src="viewer-rover.html?skin=grain" title="3D model of Grain Rover V1: drag to spin, or pull it apart" allow="fullscreen" allowtransparency="true" onload="this.previousElementSibling.hidden=true"></iframe></div>
+    <p class="hero__hint">Drag the rover to look around it.</p>
+  </section>
+
+  <section class="band dark" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="why__top">
+        <h2 class="say" id="why-h" data-reveal><span class="say__a"><span class="wd">Stored</span> <span class="wd">grain</span> <span class="wd">crusts</span> <span class="wd">over.</span> <span class="wd">People</span> <span class="wd">climb</span> <span class="wd">into</span> <span class="wd">the</span> <span class="wd">bin</span> <span class="wd">to</span> <span class="wd">break</span> <span class="wd">it</span> <span class="wd">up,</span> <span class="wd">and</span> <span class="wd">some</span> <span class="wd">get</span> <span class="wd">trapped.</span></span> <span class="say__b"><span class="wd">Grain</span> <span class="wd">Rover</span> <span class="wd">is</span> <span class="wd">the</span> <span class="wd">first</span> <span class="wd">step</span> <span class="wd">toward</span> <span class="wd">sending</span> <span class="wd">a</span> <span class="wd">machine</span> <span class="wd">instead.</span></span></h2>
+        <div class="why__real"><figure class="fig clip"><video src="rover-spin.mp4" poster="rover-spin.webp" autoplay muted loop playsinline preload="metadata" width="1280" height="720" aria-label="The built rover turning on a turntable: plywood end plates, grey printed body with a clear lid, two black screw drums and both motors"></video></figure><p class="fine">The real rover, on a turntable.</p></div>
       </div>
-      <div class="disp" style="--dh-m: 62svh">
-        <div class="disp__screen"><p>Loading the 3D model</p><iframe src="viewer-rover.html" title="3D model of the rover: drag to spin, or pull it apart" allow="fullscreen"></iframe></div>
-        <div class="disp__foot silk"><span>LCD1 · 3D model from my CAD</span><span>Drag to spin · Pull apart to see inside</span></div>
+      <div class="why__nums">
+        <p class="num"><b>21</b><span>grain entrapments recorded in the US in 2025</span></p>
+        <p class="num"><b>6</b><span>of them were fatal</span></p>
+        <p class="fine">Figures from the <a href="https://www.purdue.edu/engineering/abe/agconfinespaces/wp-content/uploads/2026/07/2025-Summary-of-Confined-Spaces.pdf" rel="noopener">Purdue Agricultural Safety and Health Program's 2025 summary</a>.</p>
       </div>
-      <p class="lead lead--below" aria-hidden="true">A robot that drives on stored corn and breaks up crusts, so nobody climbs into the bin. I designed, printed and wired the first rover, 397 mm long, and drove it on a tote of corn.</p>
-    </section>
-    <div class="run">
-      <nav class="rail" aria-label="On this page"><p class="silk">J2 · Jump to</p><ol><li><a href="#top"><i></i>3D model</a></li><li><a href="#corn"><i></i>On corn</a></li><li><a href="#build"><i></i>Real rover</a></li><li><a href="#electronics"><i></i>Electronics</a></li><li><a href="#parts"><i></i>Body</a></li><li><a href="#drive"><i></i>Drive modes</a></li><li><a href="#test"><i></i>Bench test</a></li><li><a href="#fixes"><i></i>Faults fixed</a></li><li><a href="#contact"><i></i>Contact</a></li></ol></nav>
-      <p class="run__lead silk">Follow the wire for the build</p>
-    <section class="part" id="corn" aria-labelledby="corn-h">
-      <div class="part__head"><p class="silk">01 · On corn</p><h2 id="corn-h">First drive on corn: forward, back and sideways</h2><p>A storage tote of corn at home, with power coming down a cable from a bench supply. The clip is 25 seconds cut from a 50-second run.</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="moves" aria-labelledby="moves-h">
+    <div class="wrap">
+      <div class="head"><h2 id="moves-h">Two drums, two moves.</h2><p class="lede">The drums have opposite threads. Which way each one spins decides where the rover goes.</p></div>
+      <div class="moves__grid">
+        <figure class="move"><svg viewBox="0 0 420 232" role="img" aria-label="Top view: the two drums spin opposite ways and the rover drives forward or back"><rect x="96" y="36" width="168" height="184" rx="14" fill="none" stroke="#25282b" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/><rect x="112" y="48" width="52" height="160" rx="15" fill="#25282b"/><rect x="196" y="48" width="52" height="160" rx="15" fill="#25282b"/><g stroke="#eeebe2" stroke-width="5" stroke-linecap="round"><path d="M118 74 l40 -16M118 104 l40 -16M118 134 l40 -16M118 164 l40 -16M118 194 l40 -16"/><path d="M202 58 l40 16M202 88 l40 16M202 118 l40 16M202 148 l40 16M202 178 l40 16"/></g><g stroke="#25282b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M118 26q20 -20 40 0"/><path d="M148 14l11 12 -15 4"/><path d="M242 26q-20 -20 -40 0"/><path d="M212 14l-11 12 15 4"/></g><rect x="323" y="56" width="44" height="132" rx="22" fill="#f5c21b"/><g stroke="#25282b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M345 78v88"/><path d="M333 90l12 -12 12 12M333 154l12 12 12 -12"/></g></svg><figcaption><h3>Forward and back</h3><p>The drums spin opposite ways.</p></figcaption></figure>
+        <figure class="move"><svg viewBox="0 0 420 232" role="img" aria-label="Top view: the two drums spin the same way and the rover moves sideways"><rect x="96" y="36" width="168" height="184" rx="14" fill="none" stroke="#25282b" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/><rect x="112" y="48" width="52" height="160" rx="15" fill="#25282b"/><rect x="196" y="48" width="52" height="160" rx="15" fill="#25282b"/><g stroke="#eeebe2" stroke-width="5" stroke-linecap="round"><path d="M118 74 l40 -16M118 104 l40 -16M118 134 l40 -16M118 164 l40 -16M118 194 l40 -16"/><path d="M202 58 l40 16M202 88 l40 16M202 118 l40 16M202 148 l40 16M202 178 l40 16"/></g><g stroke="#25282b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M118 26q20 -20 40 0"/><path d="M148 14l11 12 -15 4"/><path d="M202 26q20 -20 40 0"/><path d="M232 14l11 12 -15 4"/></g><rect x="286" y="100" width="118" height="44" rx="22" fill="#f5c21b"/><g stroke="#25282b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M306 122h78"/><path d="M318 110l-12 12 12 12M372 110l12 12 -12 12"/></g></svg><figcaption><h3>Sideways</h3><p>The drums spin the same way.</p></figcaption></figure>
+      </div>
+      <div class="moves__real">
+        <figure class="shot"><div class="fig"><img src="rover-real-under.webp" alt="The real rover from underneath: two black screw drums, threaded opposite ways, either side of the grey keel" width="1800" height="1023" loading="lazy"></div><figcaption>Underneath. The two drums are threaded opposite ways.</figcaption></figure>
+        <figure class="shot"><div class="fig"><video src="rover-drum.mp4" poster="rover-drum.webp" autoplay muted loop playsinline preload="metadata" width="1200" height="550" aria-label="Filmed at corn level: one screw drum turning as the rover drives past the camera, pushing corn aside"></video></div><figcaption>At corn level, driving past the camera.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper" id="corn" aria-labelledby="corn-h">
+    <div class="wrap">
+      <div class="head"><h2 id="corn-h">It drives on corn.</h2><p class="lede">Recorded in a tote of corn, with power coming down a cable.</p></div>
       <div class="drive" data-drive>
-        <figure class="fig drive__screen"><video data-drive-video src="rover-corn.mp4" poster="rover-corn.webp" muted loop playsinline controls preload="none" width="920" height="690" aria-label="The rover driving on corn in a tote, seen from above the motor end: forward, back, sideways left, sideways right, then forward at double speed"></video><p class="drive__tag"><i></i><span data-tag>Recorded run</span></p></figure>
+        <figure class="fig drive__screen"><video data-drive-video src="rover-corn.mp4" poster="rover-corn.webp" muted loop playsinline controls preload="none" width="720" height="666" aria-label="The rover driving on corn in a tote, seen from above the motor end: forward, back, sideways right, sideways left, then forward at full speed"></video><p class="drive__tag"><i></i><span data-tag>Recorded run</span></p></figure>
         <div class="ic drive__panel">
           <p class="silk">Logged on the rover, in step with the clip</p>
           <dl class="drive__read"><div><dt>Left drum</dt><dd><b data-l>0</b> rpm</dd></div><div><dt>Right drum</dt><dd><b data-r>0</b> rpm</dd></div></dl>
-          <div class="pad" role="group" aria-label="Replay one move from the recording"><button type="button" class="pad__up" data-move="fwd"><span aria-hidden="true">↑</span><small>Forward</small></button><button type="button" class="pad__l" data-move="left"><span aria-hidden="true">←</span><small>Left</small></button><button type="button" class="pad__d" data-move="back"><span aria-hidden="true">↓</span><small>Back</small></button><button type="button" class="pad__r" data-move="right"><span aria-hidden="true">→</span><small>Right</small></button><button type="button" class="pad__half" data-move="fast"><span aria-hidden="true">↑↑</span><small>Double speed</small></button><button type="button" class="pad__half" data-whole><span aria-hidden="true">▶</span><small>Whole clip</small></button></div>
+          <div class="pad" role="group" aria-label="Replay one move from the recording"><button type="button" class="pad__up" data-move="fwd"><span aria-hidden="true">↑</span><small>Forward</small></button><button type="button" class="pad__l" data-move="left"><span aria-hidden="true">←</span><small>Left</small></button><button type="button" class="pad__d" data-move="back"><span aria-hidden="true">↓</span><small>Back</small></button><button type="button" class="pad__r" data-move="right"><span aria-hidden="true">→</span><small>Right</small></button><button type="button" class="pad__half" data-move="fast"><span aria-hidden="true">↑↑</span><small>Full speed</small></button><button type="button" class="pad__half" data-whole><span aria-hidden="true">▶</span><small>Whole clip</small></button></div>
           <p class="drive__hint"><span class="drive__keys" data-hint>Click here, then use the arrow keys.</span> Each move replays the recording. It does not drive the live rover.</p>
         </div>
       </div>
-      <div class="grid g3 facts"><div><b>32 rpm</b><span>Drum speed at 38% PWM</span></div><div><b>75 rpm</b><span>Drum speed at 75% PWM</span></div><div><b>Within 4%</b><span>Left drum against right, in every move</span></div></div>
-      <ul class="rows rows--2"><li><b>Forward, back and sideways both ways</b><p>All four moved the rover across the corn.</p></li><li><b>Turning on one drum did not work</b><p>The right drum spun at 32 rpm with the left one stopped, and the rover stayed put. The reverse straight after it barely moved the rover. Both are cut from the clip.</p></li><li><b>Motor current stayed low</b><p>About 0.2 to 0.6 A per motor while driving, with one 3 A spike at start-up. The supply read about 0.5 A at 11.4 V with both drums driving.</p></li><li><b>Sat about 7° off level</b><p>It settled into the corn at an angle and stayed between 4° and 8° while moving.</p></li><li><b>Not tested yet</b><p>A grain bin, a crust, a slope, or more than half a minute of driving.</p></li></ul>
-      <script type="application/json" id="corn-run">{"dt":0.2,"rpm":[[0,0],[0,0],[0,0],[0,0],[21,19],[34,32],[33,33],[33,32],[33,32],[33,32],[32,32],[33,33],[34,33],[34,33],[34,33],[33,32],[33,32],[33,32],[33,31],[33,31],[33,32],[34,33],[33,32],[33,32],[33,32],[32,31],[32,30],[31,30],[31,29],[33,30],[34,32],[27,26],[5,4],[0,0],[0,0],[0,0],[0,0],[20,20],[31,30],[32,32],[32,32],[32,32],[32,32],[33,32],[32,32],[33,31],[32,31],[32,32],[32,32],[32,32],[32,32],[32,32],[32,32],[32,32],[32,32],[32,31],[32,31],[10,31],[34,31],[33,31],[33,31],[32,32],[33,32],[33,32],[33,32],[33,31],[33,31],[33,31],[33,31],[33,31],[33,31],[32,32],[32,32],[31,31],[32,31],[33,31],[33,31],[32,31],[32,31],[31,31],[31,31],[31,31],[31,31],[9,9],[33,32],[32,32],[31,32],[31,32],[31,32],[31,32],[31,32],[32,32],[32,32],[32,32],[31,32],[31,32],[31,32],[30,32],[30,32],[31,32],[31,32],[31,33],[32,32],[31,32],[31,32],[24,31],[0,0],[0,0],[46,45],[76,75],[77,74],[77,74],[76,74],[76,74],[76,74],[76,74],[76,74],[75,73],[75,72],[76,73],[75,73],[74,72],[74,73],[68,65],[47,42],[4,2],[0,0],[0,0]],"seg":[{"k":"fwd","label":"Forward","a":0.83,"b":6.3,"play":[0.45,6.9]},{"k":"back","label":"Back","a":7.42,"b":11.4,"play":[7.15,11.2]},{"k":"left","label":"Sideways left","a":11.4,"b":16.6,"play":[11.4,16.4]},{"k":"right","label":"Sideways right","a":16.6,"b":21.1,"play":[16.6,20.9]},{"k":"fast","label":"Forward, double speed","a":21.6,"b":24.75,"play":[21.25,25.3]}]}</script>
-    </section>
-    <section class="part" id="build" aria-labelledby="build-h">
-      <div class="part__head"><p class="silk">02 · The real rover</p><h2 id="build-h">A rover printed, laser-cut and wired by hand</h2><p>PETG body and drum sleeves from a Bambu P2S. Plywood end plates and an acrylic lid cut at Purdue's Bechtel Innovation Design Center.</p></div>
-      <div class="grid g1"><figure class="fig fig--169 fig--video"><video src="rover-spin.mp4" poster="rover-spin.webp" autoplay muted loop playsinline preload="metadata" width="1280" height="720" aria-label="The built rover turning on a turntable: plywood end plates, grey printed body with a clear lid, two black screw drums and both motors"></video></figure></div>
-    </section>
-    <section class="part" id="electronics" aria-labelledby="electronics-h">
-      <div class="part__head"><p class="silk">03 · The electronics</p><h2 id="electronics-h">Rover electronics: an Uno, a motor shield and a tilt sensor</h2><p>Off-the-shelf boards that I wired, tested and debugged. The circuit boards I designed myself are on the <a href="research.html#boards">research page</a>.</p></div>
-      <div class="diagram-wrap"><svg class="diagram" viewBox="0 0 980 500" role="img" aria-label="Wiring diagram of the rover. A 12 volt bench supply feeds the motor shield's VIN and GND terminals. The left motor is on M1 with its encoder on 5V, GND, D3 and D5. The right motor is on M2 with its encoder on 5V, GND, A2 and A3. The tilt sensor is on 5V, GND, A4 and A5. A laptop connects over USB.">
-  <g fill="none" stroke-linecap="round">
-    <path d="M210 160H330" stroke="#f4f4f1" stroke-width="5"/><text class="w" x="222" y="153" text-anchor="start">Motor lead</text><path d="M210 182H330" stroke="#f4f4f1" stroke-width="5"/><path d="M210 236H330" stroke="#ef4444" stroke-width="3"/><text class="w" x="222" y="229" text-anchor="start">Red</text><path d="M210 258H330" stroke="#9aa0a7" stroke-width="3"/><text class="w" x="222" y="251" text-anchor="start">Black</text><path d="M210 280H330" stroke="#4f9dff" stroke-width="3"/><text class="w" x="222" y="273" text-anchor="start">Blue</text><path d="M210 302H330" stroke="#f4f4f1" stroke-width="3"/><text class="w" x="222" y="295" text-anchor="start">White</text>
-    <path d="M650 160H770" stroke="#f4f4f1" stroke-width="5"/><text class="w" x="758" y="153" text-anchor="end">Motor lead</text><path d="M650 182H770" stroke="#f4f4f1" stroke-width="5"/><path d="M650 236H770" stroke="#ef4444" stroke-width="3"/><text class="w" x="758" y="229" text-anchor="end">Red</text><path d="M650 258H770" stroke="#9aa0a7" stroke-width="3"/><text class="w" x="758" y="251" text-anchor="end">Black</text><path d="M650 280H770" stroke="#4f9dff" stroke-width="3"/><text class="w" x="758" y="273" text-anchor="end">Blue</text><path d="M650 302H770" stroke="#f4f4f1" stroke-width="3"/><text class="w" x="758" y="295" text-anchor="end">White</text>
-    <path d="M470 82V130" stroke="#ef4444" stroke-width="5"/><path d="M510 82V130" stroke="#9aa0a7" stroke-width="5"/>
-    <path d="M548 380V424" stroke="#ef4444" stroke-width="3"/><path d="M579 380V424" stroke="#9aa0a7" stroke-width="3"/>
-    <path d="M610 380V424" stroke="#4f9dff" stroke-width="3"/><path d="M636 380V424" stroke="#ffd23f" stroke-width="3"/>
-    <path d="M370 380V424" stroke="#aeb3ba" stroke-width="5"/>
-  </g>
-  <rect class="bx" x="330" y="130" width="320" height="250" rx="10"/>
-  <text class="t" x="490" y="212" text-anchor="middle">Motor shield on Arduino Uno</text>
-  <text class="s" x="490" y="233" text-anchor="middle">Pololu Dual VNH5019, default pins</text>
-  <g class="pin" text-anchor="middle">
-    <text x="490" y="276">D2 D4 · D7 D8 &#160; direction</text><text x="490" y="296">D9 · D10 &#160; PWM at 20 kHz</text>
-    <text x="490" y="316">D6 · D12 &#160; enable and fault</text><text x="490" y="336">A0 · A1 &#160; motor current</text>
-    <text x="470" y="150">VIN</text><text x="510" y="150">GND</text>
-    <text x="370" y="370">USB</text><text x="548" y="370">5V</text><text x="579" y="370">GND</text><text x="610" y="370">A4</text><text x="636" y="370">A5</text>
-  </g>
-  <text class="pin" x="340" y="164" text-anchor="start">M1A</text><text class="pin" x="340" y="186" text-anchor="start">M1B</text><text class="pin" x="340" y="240" text-anchor="start">5V</text><text class="pin" x="340" y="262" text-anchor="start">GND</text><text class="pin" x="340" y="284" text-anchor="start">D3</text><text class="pin" x="340" y="306" text-anchor="start">D5</text>
-  <text class="pin" x="640" y="164" text-anchor="end">M2A</text><text class="pin" x="640" y="186" text-anchor="end">M2B</text><text class="pin" x="640" y="240" text-anchor="end">5V</text><text class="pin" x="640" y="262" text-anchor="end">GND</text><text class="pin" x="640" y="284" text-anchor="end">A2</text><text class="pin" x="640" y="306" text-anchor="end">A3</text>
-  <rect class="bx" x="20" y="130" width="190" height="200" rx="8"/><text class="t" x="36" y="160">Left motor</text><text class="s" x="36" y="180">goBILDA 5203, 50.9:1</text>
-  <text class="s" x="36" y="274">Encoder cable</text>
-  <rect class="bx" x="770" y="130" width="190" height="200" rx="8"/><text class="t" x="786" y="160">Right motor</text><text class="s" x="786" y="180">goBILDA 5203, 50.9:1</text>
-  <text class="s" x="786" y="274">Encoder cable</text>
-  <rect class="bx" x="400" y="18" width="180" height="64" rx="8"/><text class="t" x="416" y="48">Bench supply</text><text class="s" x="416" y="68">12 V, 3 A limit</text>
-  <rect class="bx" x="530" y="424" width="200" height="64" rx="8"/><text class="t" x="546" y="454">Tilt sensor</text><text class="s" x="546" y="474">LSM6DSOX on I2C</text>
-  <rect class="bx" x="270" y="424" width="190" height="64" rx="8"/><text class="t" x="286" y="454">Laptop</text><text class="s" x="286" y="474">USB: code and 5 V</text>
-</svg></div>
-      <div class="grid g2 pinmap"><div><p class="silk">Wired by me</p><dl class="spec"><div><dt>D3, D5</dt><dd>Left encoder, blue and white</dd></div><div><dt>A2, A3</dt><dd>Right encoder, blue and white</dd></div><div><dt>A4, A5</dt><dd>Tilt sensor, SDA and SCL</dd></div><div><dt>5V</dt><dd>Both encoders and the sensor, joined</dd></div><div><dt>M1, M2 terminals</dt><dd>Left and right motor leads</dd></div><div><dt>VIN, GND terminals</dt><dd>12 V bench supply</dd></div></dl></div><div><p class="silk">Used by the shield</p><dl class="spec"><div><dt>D2, D4</dt><dd>Left motor direction</dd></div><div><dt>D7, D8</dt><dd>Right motor direction</dd></div><div><dt>D9, D10</dt><dd>Speed, PWM at 20 kHz</dd></div><div><dt>D6, D12</dt><dd>Driver enable and fault</dd></div><div><dt>A0, A1</dt><dd>Motor current sense</dd></div><div><dt>Arduino VIN</dt><dd>Not connected: the Uno runs from USB</dd></div></dl></div></div>
-      <div class="grid g3"><article class="ic"><p class="silk">Controller</p><h3>Arduino Uno</h3><p>Powered over USB, kept apart from the 12 V motor supply. Prints a log line every 100 ms at 115,200 baud.</p></article><article class="ic"><p class="silk">Motor driver</p><h3>Pololu Dual VNH5019 shield</h3><p>Left on its default pins. Drives both motors at 20 kHz and reports each one's current and faults.</p></article><article class="ic"><p class="silk">Motors</p><h3>Two goBILDA 5203, 50.9:1</h3><p>117 rpm at the output shaft, one motor for each drum.</p></article><article class="ic"><p class="silk">Encoders</p><h3>Quadrature, on four pins</h3><p>Decoded on every edge with pin-change interrupts and a lookup table: 1,425 counts per output turn.</p></article><article class="ic"><p class="silk">Tilt sensor</p><h3>Adafruit LSM6DSOX</h3><p>On the I2C bus. Flat on the bench it reads 10.0 m/s² vertical.</p></article><article class="ic"><p class="silk">Power</p><h3>12 V bench supply</h3><p>Current limit set to 3 A. It stands in for the tether the rover would run on in a bin.</p></article></div>
-      <div class="grid g2"><figure class="fig fig--light fig--32"><img src="rover-photo-top.webp" alt="The real rover from above with its lid off: the motor shield on the Uno, the tilt sensor, and both motors with their encoder cables" loading="lazy"></figure><figure class="fig fig--32"><img src="rover-photo-wiring.webp" alt="Close-up of the wiring: motor leads in the shield's screw terminals, blue and white encoder wires, and the four-wire cable to the tilt sensor" loading="lazy"></figure></div>
-    </section>
-    <section class="part" id="parts" aria-labelledby="parts-h">
-      <div class="part__head"><p class="silk">04 · What it is</p><h2 id="parts-h">A printed rover body on two screw drums</h2><p>Every part is sized from the vendors' own CAD files, so the model above is the rover I built.</p></div>
-      <div class="grid g1"><figure class="fig fig--light fig--wide"><img src="rover-apart.webp" alt="The rover pulled apart: end plates, body, a drum with its PVC core and hubs, the motors and the control boards" loading="lazy"></figure></div>
-      <div class="grid g3 facts"><div><b>397 × 229 × 152 mm</b><span>Overall size</span></div><div><b>3.5 in</b><span>Screw flights on 1-1/2 in PVC cores</span></div><div><b>41 h</b><span>Print time for 6 plates of PETG</span></div></div>
-    </section>
-    <section class="part" id="drive" aria-labelledby="drive-h">
-      <div class="part__head"><p class="silk">05 · How it moves</p><h2 id="drive-h">Three drive modes on two drums</h2><p>Left and right drums have opposite threads. The direction each one spins decides where the rover goes.</p></div>
-      <div class="grid g3"><article class="ic"><p class="silk">Mode 1</p><h3>Drives forward</h3><p>The drums spin opposite ways and their threads push together.</p><p class="outcome outcome--ok">On corn: worked both ways</p><svg viewBox="0 0 240 170" role="img" aria-label="Top view: the two drums spin opposite ways and the rover moves forward"><rect x="52" y="20" width="136" height="120" rx="10" fill="none" stroke="#5b6066" stroke-width="2"/><rect x="68" y="30" width="36" height="100" rx="9" fill="#c9ccd1"/><rect x="136" y="30" width="36" height="100" rx="9" fill="#c9ccd1"/><g stroke="#17181a" stroke-width="3" stroke-linecap="round"><path d="M72 52l28-12M72 74l28-12M72 96l28-12M72 118l28-12"/><path d="M140 40l28 12M140 62l28 12M140 84l28 12M140 106l28 12"/></g><path d="M214 122V46" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M203 58l11-14 11 14" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></article><article class="ic"><p class="silk">Mode 2</p><h3>Rolls sideways</h3><p>The drums spin the same way and the rover rolls on them.</p><p class="outcome outcome--ok">On corn: worked both ways</p><svg viewBox="0 0 240 170" role="img" aria-label="Top view: the two drums spin the same way and the rover rolls sideways"><rect x="52" y="20" width="136" height="120" rx="10" fill="none" stroke="#5b6066" stroke-width="2"/><rect x="68" y="30" width="36" height="100" rx="9" fill="#c9ccd1"/><rect x="136" y="30" width="36" height="100" rx="9" fill="#c9ccd1"/><g stroke="#17181a" stroke-width="3" stroke-linecap="round"><path d="M72 52l28-12M72 74l28-12M72 96l28-12M72 118l28-12"/><path d="M140 40l28 12M140 62l28 12M140 84l28 12M140 106l28 12"/></g><path d="M82 157h76" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M146 146l14 11-14 11" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></article><article class="ic"><p class="silk">Mode 3</p><h3>Turns on one drum</h3><p>One drum stops and the other is meant to swing the rover round it.</p><p class="outcome outcome--no">On corn: did not turn yet</p><svg viewBox="0 0 240 170" role="img" aria-label="Top view: one drum spins, the other is stopped, and the rover turns"><rect x="52" y="20" width="136" height="120" rx="10" fill="none" stroke="#5b6066" stroke-width="2"/><rect x="68" y="30" width="36" height="100" rx="9" fill="#c9ccd1"/><rect x="136" y="30" width="36" height="100" rx="9" fill="none" stroke="#c9ccd1" stroke-width="2" stroke-dasharray="6 5"/><g stroke="#17181a" stroke-width="3" stroke-linecap="round"><path d="M72 52l28-12M72 74l28-12M72 96l28-12M72 118l28-12"/></g><path d="M204 124c22-22 22-58 0-80" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M201 62l2-19 19 3" stroke="var(--w)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></article></div>
-    </section>
-    <section class="note" aria-label="My part"><p class="silk">My part</p><p>I did this rover end to end: the CAD in Python, six plates of printing, the wiring and the first power-up. It has driven on a tote of corn. <strong>It has not been inside a grain bin yet.</strong></p></section>
-    <section class="part" id="test" aria-labelledby="test-h">
-      <div class="part__head"><p class="silk">06 · First bench test</p><h2 id="test-h">Both motors within 3% at first power-up</h2></div>
-      <div class="grid split"><div class="stack"><p class="t-lead">Bench test at 25% power, logging encoder counts, motor current and tilt about ten times a second.</p><dl class="spec"><div><dt>Motors and encoders</dt><dd>2 of 2 working</dd></div><div><dt>Left against right speed</dt><dd>Within 3%</dd></div><div><dt>Drum speed</dt><dd>22 to 23 rpm</dd></div><div><dt>Motor-driver faults</dt><dd>0</dd></div><div><dt>Tilt sensor, flat</dt><dd>10.0 m/s² vertical</dd></div></dl></div><figure class="fig fig--paper fig--log"><img src="rover-serial.webp" alt="Serial monitor log from the bench run: encoder counts, motor current and tilt on each line" loading="lazy"></figure></div>
-    </section>
-    <section class="part" id="fixes" aria-labelledby="fixes-h">
-      <div class="part__head"><p class="silk">07 · What went wrong</p><h2 id="fixes-h">Four rover faults found and fixed</h2></div>
-      <div class="grid split"><div class="stack"><ul class="rows"><li><b>Drum-sleeve wall only 0.28 mm thick</b><p>Reworked it to 2.65 mm, then scanned every print file for thin walls.</p></li><li><b>Supports trapped in the ballast tank</b><p>Added a screwed hatch. Supports come out, ballast pours in.</p></li><li><b>Encoders needed a pin the shield used</b><p>Counted them with pin-change interrupts instead.</p></li><li><b>Both motors drew 0 A</b><p>Found cold joints on six power terminals and reflowed them.</p></li></ul></div><figure class="fig"><img src="rover-terminals.webp" alt="Underside of the motor shield with six reworked solder joints on the power terminals" loading="lazy"></figure></div>
-    </section>
+      <p class="fine">Five moves from one run. Between moves I put the rover back in the middle by hand, and those parts are cut. The drum speeds come from the rover's own log.</p>
+      <script type="application/json" id="corn-run">{"dt":0.2,"rpm":[[0,0],[0,0],[0,0],[0,0],[21,20],[33,32],[34,34],[34,34],[34,34],[34,34],[35,34],[34,33],[34,33],[34,33],[34,34],[34,33],[34,33],[34,33],[34,33],[34,32],[34,31],[34,25],[33,28],[32,33],[32,33],[32,33],[33,33],[34,33],[34,32],[18,13],[7,3],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[9,9],[31,31],[33,33],[33,33],[34,33],[34,32],[34,33],[34,33],[34,33],[34,33],[33,33],[33,33],[33,33],[33,33],[33,32],[33,32],[34,32],[34,32],[34,32],[34,33],[33,33],[33,33],[17,16],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[21,20],[34,33],[34,34],[34,33],[34,33],[34,32],[33,33],[33,33],[33,33],[33,34],[34,34],[34,33],[34,33],[34,32],[33,32],[33,33],[33,33],[33,34],[33,34],[33,34],[34,34],[34,33],[34,31],[34,30],[33,31],[32,34],[32,34],[33,34],[33,34],[34,33],[34,32],[33,30],[33,31],[32,32],[25,26],[4,4],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[9,9],[32,30],[34,33],[34,33],[34,33],[34,33],[33,33],[33,33],[33,32],[33,32],[34,32],[35,32],[35,32],[35,32],[34,32],[34,32],[33,32],[33,32],[34,31],[35,31],[35,31],[36,31],[35,31],[34,32],[34,33],[33,32],[32,32],[33,32],[35,31],[35,31],[36,31],[35,31],[34,32],[33,32],[33,33],[15,15],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[55,53],[104,102],[104,102],[104,102],[104,101],[103,102],[104,101],[102,101],[102,101],[103,102],[104,101],[102,102],[103,101],[103,100],[101,102],[74,62],[18,5],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"seg":[{"k":"fwd","label":"Forward","a":0.85,"b":6.2,"play":[0.05,6.68]},{"k":"back","label":"Back","a":7.46,"b":12.18,"play":[6.85,12.48]},{"k":"right","label":"Sideways right","a":13.36,"b":20.7,"play":[12.65,21.08]},{"k":"left","label":"Sideways left","a":21.9,"b":29.13,"play":[21.25,29.48]},{"k":"fast","label":"Forward, full speed","a":30.39,"b":33.76,"play":[29.65,35.18]}]}</script>
     </div>
-  </main>
-  <footer class="contact" id="contact">
-    <div><h2>Let's connect</h2><p>I'm open to summer 2027 internships in hardware, robotics or embedded systems. Write to verma203@purdue.edu.</p></div>
-    <a class="sw" href="mailto:verma203@purdue.edu"><b></b>Email Aadi</a>
-    <div class="contact__links silk"><a href="index.html">Home</a><a href="rover.html">Grain-bin rover</a><a href="research.html">Solar-cell research</a><a href="arm.html">Prosthetic forearm</a><a href="lidar.html">LiDAR scanner</a><a href="https://www.linkedin.com/in/aadi-verma-ee/" rel="noopener">LinkedIn</a><a href="https://ijournals.in/journal/index.php/ijshre/article/view/70" rel="noopener">Published paper</a><span>&copy; 2026 Aadi Verma</span></div>
-  </footer>
-</div></div>
-<script src="pcb.js?v=1130" defer></script>
+  </section>
+
+  <section class="band dark apart" id="apart" aria-labelledby="apart-h">
+    <div class="wrap">
+      <div class="head"><h2 id="apart-h">Everything in it.</h2></div>
+      <div class="parts" data-parts data-src="rover-pull.txt"><div class="parts__pic"><div class="parts__stage"><img class="parts__still" src="rover-outside.webp" alt="Grain Rover V1 assembled: two screw drums under a grey body, plywood end plates and two motors" width="1600" height="1000" loading="lazy"><ol class="dots" data-set="a" aria-hidden="true"><li data-k="drum" style="left:33.4%;top:48.7%"><b>1</b></li><li data-k="motor" style="left:66.0%;top:66.0%"><b>2</b></li><li data-k="body" style="left:24.6%;top:31.2%"><b>3</b></li><li data-k="plate" style="left:57.8%;top:36.9%"><b>4</b></li></ol><ol class="dots" data-set="b" aria-hidden="true" hidden><li data-k="uno" style="left:43.5%;top:53.9%"><b>1</b></li><li data-k="shield" style="left:57.0%;top:24.9%"><b>2</b></li><li data-k="imu" style="left:21.1%;top:41.8%"><b>3</b></li></ol></div></div><div class="parts__lists"><div class="plist plist--a"><p class="plist__label">Outside</p><h3>Four parts you can see.</h3><ol><li data-k="drum" tabindex="0"><b>1</b><div><h4>Screw drums</h4><p>Two spirals that carry it across the grain.</p></div></li><li data-k="motor" tabindex="0"><b>2</b><div><h4>Motors</h4><p>One for each drum.</p></div></li><li data-k="body" tabindex="0"><b>3</b><div><h4>Body</h4><p>Holds the electronics above the corn.</p></div></li><li data-k="plate" tabindex="0"><b>4</b><div><h4>End plates</h4><p>Tie the drums, motors and body together.</p></div></li></ol></div><figure class="parts__still2"><img src="rover-boards.webp" alt="The three boards from inside the rover: the motor shield lifted off the Arduino Uno, and the tilt sensor beside them" width="1600" height="1000" loading="lazy"><ol class="dots" aria-hidden="true"><li data-k="uno" style="left:43.5%;top:53.9%"><b>1</b></li><li data-k="shield" style="left:57.0%;top:24.9%"><b>2</b></li><li data-k="imu" style="left:21.1%;top:41.8%"><b>3</b></li></ol></figure><div class="plist plist--b"><p class="plist__label">Inside</p><h3>Three boards run it.</h3><ol><li data-k="uno" tabindex="0"><b>1</b><div><h4>Arduino Uno</h4><p>The controller.</p></div></li><li data-k="shield" tabindex="0"><b>2</b><div><h4>Motor shield</h4><p>Drives both motors.</p></div></li><li data-k="imu" tabindex="0"><b>3</b><div><h4>Tilt sensor</h4><p>Knows how far it is leaning.</p></div></li></ol></div></div><script type="application/json" id="parts-data">{"w":1200,"h":750,"n":63,"split":41,"a":["drum","motor","body","plate"],"b":["uno","shield","imu"],"tracks":{"drum":[[334,487],[334,487],[334,488],[335,489],[337,491],[340,495],[345,501],[351,508],[358,517],[367,528],[376,539],[384,549],[390,556],[394,561],[397,564],[399,566],[401,568],[401,569],[402,570],[402,570],[401,571],[400,572],[398,574],[395,576],[392,580],[386,585],[380,591],[372,599],[362,608],[355,615],[349,621],[344,625],[341,628],[338,631],[337,632],[336,633],[335,634],[335,634],[335,634],[335,634],[335,634]],"motor":[[660,660],[660,660],[659,660],[658,660],[656,661],[652,662],[647,663],[641,664],[634,666],[625,668],[616,670],[608,671],[602,673],[598,673],[595,674],[594,674],[592,675],[592,675],[591,675],[591,676],[592,677],[593,679],[595,684],[598,689],[603,698],[609,709],[616,724],[626,743],[637,764],[646,782],[653,796],[659,808],[664,816],[667,822],[669,826],[670,829],[671,830],[671,830],[671,830],[671,830],[671,830]],"body":[[246,312],[246,312],[247,313],[248,315],[251,320],[256,327],[263,337],[272,350],[283,366],[296,385],[309,405],[322,423],[330,436],[336,445],[341,452],[344,456],[345,459],[345,460],[343,460],[340,459],[336,457],[333,455],[330,454],[329,454],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453],[328,453]],"plate":[[578,369],[578,369],[578,370],[577,372],[576,377],[574,384],[572,393],[569,406],[566,421],[562,439],[558,458],[554,474],[551,485],[550,494],[548,499],[549,504],[550,507],[555,511],[562,514],[573,519],[587,525],[599,530],[608,534],[613,536],[616,537],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538],[617,538]],"uno":[[465,370],[465,370],[465,372],[464,378],[463,390],[460,417],[455,452],[448,490],[441,520],[436,535],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539],[435,539]],"shield":[[500,464],[500,464],[500,464],[502,464],[504,463],[511,462],[524,463],[539,467],[553,474],[561,480],[564,483],[564,481],[564,476],[564,462],[565,436],[566,394],[568,338],[569,296],[569,270],[570,255],[570,250],[570,249]],"imu":[[402,483],[402,483],[400,483],[397,484],[388,485],[369,487],[332,490],[288,491],[250,489],[227,487],[220,486],[219,486],[219,484],[218,480],[218,472],[216,459],[214,443],[213,431],[212,423],[212,420],[212,418],[211,418]]}}</script></div>
+      <p class="fine">Drawn from my CAD model.</p>
+    </div>
+  </section>
+
+  <section class="band spec" id="spec" aria-labelledby="spec-h">
+    <div class="wrap spec__grid">
+      <figure class="spec__photo"><img src="rover-real-front.webp" alt="The real Grain Rover V1 on a desk: plywood end plates, grey body with a clear lid, a black screw drum, and two yellow-banded motors with their cables" loading="lazy" width="1800" height="1200"><figcaption>The real one.</figcaption></figure>
+      <div>
+        <h2 id="spec-h">V1 specs</h2>
+        <dl>
+          <div><dt>Size</dt><dd>397 × 229 × 152 mm</dd></div>
+          <div><dt>Weight</dt><dd>3.3 kg</dd></div>
+          <div><dt>Drive</dt><dd>Two screw drums, 89 mm across</dd></div>
+          <div><dt>Motors</dt><dd>Two goBILDA 5203 gearmotors with encoders</dd></div>
+          <div><dt>Controller</dt><dd>Arduino Uno with a Pololu Dual VNH5019 motor shield</dd></div>
+          <div><dt>Sensors</dt><dd>Drum encoders and an Adafruit LSM6DSOX tilt sensor</dd></div>
+          <div><dt>Power</dt><dd>12 V supply, through a cable</dd></div>
+          <div><dt>Built from</dt><dd>3D-printed PETG, laser-cut plywood and acrylic, PVC pipe</dd></div>
+          <div><dt>Status</dt><dd>Prototype, driven on corn in a tote</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="wrap shots">
+      <figure class="shot"><div class="fig"><img src="rover-real-side.webp" alt="The rover from the side: one screw drum under the grey body, between the two plywood end plates" width="1800" height="1009" loading="lazy"></div><figcaption>From the side.</figcaption></figure>
+      <figure class="shot"><div class="fig"><img src="rover-real-open.webp" alt="The rover from above with its lid off: the motor shield on the Arduino, the tilt sensor, and the cables out to both motors" width="1800" height="1134" loading="lazy"></div><figcaption>Lid off.</figcaption></figure>
+      <figure class="shot"><div class="fig"><img src="rover-real-hands.webp" alt="Two hands holding the rover by its end plates" width="1600" height="929" loading="lazy"></div><figcaption>In the hand.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band band--paper made" id="made" aria-labelledby="made-h">
+    <div class="wrap">
+      <h2 id="made-h">Designed, printed, wired and tested by Aadi Verma.</h2>
+      <p class="lede">I study electrical engineering at Purdue and graduate in 2028. I'm looking for a summer 2027 internship in hardware, robotics or embedded systems.</p>
+      <div class="made__go"><a class="btn" href="mailto:verma203@purdue.edu">Email Aadi</a><a class="btn btn--line" href="index.html">See my other work</a></div>
+      <p class="fine">Made with CadQuery, a Bambu P2S printer, the laser cutters at Purdue's Bechtel Innovation Design Center, and an Arduino.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>Grain Rover V1 is a prototype and isn't for sale.</p>
+    <nav aria-label="More"><a href="index.html">Portfolio</a><a href="research.html">Solar-cell research</a><a href="arm.html">Prosthetic forearm</a><a href="lidar.html">LiDAR scanner</a><a href="https://www.linkedin.com/in/aadi-verma-ee/" rel="noopener">LinkedIn</a><span>&copy; 2026 Aadi Verma</span></nav>
+  </div>
+</footer>
+<script src="pcb.js?v=1206" defer></script>
 </body>
 </html>
