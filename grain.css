@@ -213,3 +213,63 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2.5px so
 }
 @media (hover: none) { .drive__keys { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .pad button { transition: none; } }
+
+/* version picker (V1 and V2 pages) */
+.bar { flex-wrap: wrap; }
+.vers { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--char); }
+.vers a, .vers span { display: grid; place-items: center; min-height: 38px; min-width: 54px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-stretch: 112%; font-size: 15px; line-height: 1; text-decoration: none; }
+.vers a[aria-current] { background: var(--kernel); }
+.vers a:not([aria-current]):hover { background: #25282b14; }
+.vers span { font-weight: 600; font-stretch: 100%; color: var(--steel); }
+
+/* V2 page: the same three colours as V1 with their roles swapped. It opens dark, and the light and dark bands alternate the other way round */
+.dark .vers { box-shadow: inset 0 0 0 2px var(--on-dark); }
+.dark .vers a[aria-current] { color: var(--char); }
+.dark .vers a:not([aria-current]):hover { background: #f3f0e824; }
+.dark .vers span { color: var(--on-dark-quiet); }
+.dark .bar__home span { box-shadow: inset 0 0 0 2px var(--on-dark); }
+.hero--dark { height: auto; overflow: visible; padding-bottom: clamp(36px, 5vw, 80px); }
+.hero--dark .hero__text { position: static; padding: clamp(4px, 1.6vh, 22px) var(--pad) 0; }
+.hero--dark .plate { color: var(--char); }
+.hero--dark .promise { max-width: 26ch; }
+.hero__model { position: relative; margin: clamp(22px, 3vw, 44px) var(--pad) 0; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 8.6; background: radial-gradient(80% 90% at 50% 30%, #3b4045, #17191b 100%); }
+.hero__model iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: light; }
+.hero__model .hero__wait { top: 46%; color: var(--on-dark-quiet); }
+.hero__cap { margin: 10px var(--pad) 0; font-size: 15.5px; color: var(--on-dark-quiet); }
+.won { display: inline-flex; align-items: center; gap: 9px; margin-top: clamp(14px, 1.6vw, 22px); padding: 7px 14px 7px 11px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--kernel); font-weight: 700; font-stretch: 106%; font-size: 15.5px; line-height: 1.25; color: var(--on-dark); }
+.won i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--kernel); }
+.say--light .say__a { color: var(--steel); }
+.say--light .say__b { color: var(--char); }
+.real { margin-top: clamp(32px, 4.4vw, 64px); }
+.real img { width: 100%; height: auto; aspect-ratio: 16 / 8.6; object-fit: cover; object-position: 50% 58%; border-radius: 28px; background: #d9d5c9; }
+.real figcaption { margin-top: 10px; font-size: 15.5px; color: var(--steel); }
+.chg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: clamp(40px, 5.5vw, 84px); }
+.chg ul { list-style: none; margin: 0; padding: 0; }
+.chg li { padding: 17px 0; border-top: 1px solid var(--line); }
+.chg li:last-child { border-bottom: 1px solid var(--line); }
+.chg h3 { font-weight: 700; font-stretch: 106%; font-size: 20px; line-height: 1.2; }
+.chg li p { margin-top: 3px; font-size: 16.5px; line-height: 1.4; color: var(--steel); }
+.chg .fig { aspect-ratio: 1200 / 562; border-radius: 24px; }
+.chg figcaption { margin-top: 10px; font-size: 15.5px; color: var(--steel); }
+.drive--wide { grid-template-columns: minmax(0, 1fr); }
+.drive--wide .drive__screen { aspect-ratio: 1080 / 576; }
+.drive--wide .drive__panel { gap: 14px; }
+.dark .drive__panel { background: var(--soot); }
+.dark .fig { background: #33373b; }
+.dark .shot figcaption { color: var(--on-dark-quiet); }
+.pad--steps { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 0; }
+.pad.pad--steps button { grid-column: auto; grid-row: auto; }
+.pair { display: grid; grid-template-columns: 1333fr 1685fr; gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(16px, 2.4vw, 32px); }
+.pair .shot:first-child .fig { aspect-ratio: 4 / 3; background: #000; }
+.pair .shot:last-child .fig { aspect-ratio: 1800 / 1068; }
+@media (max-width: 900px) {
+  .chg { grid-template-columns: minmax(0, 1fr); }
+  .pad--steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pad.pad--steps button:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .vers { order: 3; margin: 0 auto; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .real img { aspect-ratio: 4 / 3; }
+  .hero__model { aspect-ratio: 4 / 3.4; }
+}

@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Grain Rover V2: 3D model</title>
+</head>
+<body>
+
+<style>
+/* Layout: same working column as the Rover V1 viewer. Viewer first, controls under it, then fit checks and the parts list like a drawing's title block and BOM. */
+:root {
+  --bg: #F2F3EF; --surface: #FFFFFF; --stage: #E9EBE6; --fg: #1C211E; --muted: #5B635D; --line: #D3D8D0;
+  --accent: #C2481B; --accent-soft: #F6DED2; --dim: #2A302C; --grid: #C9CEC6;
+  --ok: #2F6B43; --okbg: #DDEEE2; --warn: #8A5A00; --warnbg: #F7E9C6; --new: #7A3B8F; --newbg: #EEE0F3;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131714; --surface: #1B201C; --stage: #171C19; --fg: #E6E9E3; --muted: #99A29A; --line: #2D342E;
+    --accent: #F0855A; --accent-soft: #42261A; --dim: #D9DDD6; --grid: #2E352F;
+    --ok: #8FD3A5; --okbg: #1C3324; --warn: #E8C062; --warnbg: #3A2F12; --new: #D3A6E3; --newbg: #33223A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131714; --surface: #1B201C; --stage: #171C19; --fg: #E6E9E3; --muted: #99A29A; --line: #2D342E;
+  --accent: #F0855A; --accent-soft: #42261A; --dim: #D9DDD6; --grid: #2E352F;
+  --ok: #8FD3A5; --okbg: #1C3324; --warn: #E8C062; --warnbg: #3A2F12; --new: #D3A6E3; --newbg: #33223A;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font-body); }
+.page { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+.eyebrow { font: 500 12px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(36px, 6vw, 52px)/1 var(--font-display); letter-spacing: .01em; margin: 8px 0 6px; }
+h2 { font: 600 24px/1.1 var(--font-display); letter-spacing: .02em; margin: 0 0 8px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.viewer { position: relative; height: min(72vh, 660px); min-height: 400px; border: 1px solid var(--line); border-radius: 6px; background: var(--stage); overflow: hidden; touch-action: none; }
+.viewer canvas { display: block; width: 100%; height: 100%; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.dim { font: 500 11.5px/1.25 var(--font-mono); color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 3px 6px; border-radius: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: center; }
+.dim small { display: block; color: var(--muted); font-size: 10.5px; }
+.legend { position: absolute; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; font: 12px/1 var(--font-mono); color: var(--muted); background: var(--surface); padding: 6px 8px; border-radius: 4px; border: 1px solid var(--line); max-width: calc(100% - 20px); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
+.loadbar { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 6px; font: 12px/1.3 var(--font-mono); color: var(--muted); }
+.loadbar .track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.loadbar .fill { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--surface); flex-wrap: wrap; }
+.seg button { font: 500 13px/1 var(--font-body); color: var(--fg); background: transparent; border: 0; padding: 9px 12px; cursor: pointer; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ctl-label { font: 500 12px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; }
+.info { min-height: 3.2em; font-size: 14px; color: var(--muted); border-left: 3px solid var(--accent); padding: 2px 0 2px 10px; }
+.info b { color: var(--fg); font-weight: 500; }
+.two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 880px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.sheet { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+#bom { min-width: 620px; }
+th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 11.5px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.sub { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+.pill { font: 500 11.5px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+.ok { background: var(--okbg); color: var(--ok); } .warn { background: var(--warnbg); color: var(--warn); } .new { background: var(--newbg); color: var(--new); }
+.note { font-size: 13px; color: var(--muted); margin: 0 0 10px; max-width: 72ch; }
+ul.changes { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+#bom tbody tr.row { cursor: pointer; }
+#bom tbody tr.row:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+#bom tbody tr.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#bom tbody tr.row.sel td { background: var(--accent-soft); }
+#bom tbody tr.grp td { font: 500 11.5px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); padding-top: 12px; }
+#bom tbody tr.row.mark td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.eye { display: inline-grid; place-items: center; width: 30px; height: 26px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); cursor: pointer; padding: 0; }
+.eye:hover { border-color: var(--accent); }
+.eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.eye svg { width: 16px; height: 16px; }
+.eye[aria-pressed="false"] { color: var(--muted); background: var(--bg); }
+#bom tbody tr.row.off td:not(.eyecell) { opacity: .45; }
+td.eyecell { width: 1%; padding-right: 0; }
+.mini { font: 500 12.5px/1 var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; margin-left: 8px; cursor: pointer; vertical-align: 1px; }
+.mini:hover { border-color: var(--accent); }
+.mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg button .n { font: 500 11px/1 var(--font-mono); color: var(--muted); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.seg button[aria-pressed="false"] { color: var(--muted); }
+[hidden] { display: none !important; }
+tr.grp { cursor: pointer; }
+tr.grp:hover td { color: var(--accent); }
+tr.grp:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+tr.grp.sel td { background: var(--accent-soft); color: var(--accent); }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+
+<style>
+/* Grain Rover product-page skin: the viewer fills its frame and is transparent, so the page behind shows through */
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%; src: url("archivo-latin-wdth-normal.woff2") format("woff2"); }
+:root { color-scheme: light !important; --font-body: "Archivo", system-ui, sans-serif; }
+html, body { height: 100%; margin: 0; background: transparent !important; overflow: hidden; }
+.page { display: block; max-width: none; height: 100%; margin: 0; padding: 0 !important; }
+.page > header, .page > .controls, .page > .info, .page > section { display: none !important; }
+.viewer { position: absolute; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; background: transparent !important; }
+.legend { display: none !important; }
+.fallback { font: 500 15px/1.4 var(--font-body); color: #f3f0e8a3; }
+.loadbar { left: 50%; right: auto; bottom: 86px; width: min(280px, 70%); transform: translateX(-50%); text-align: center; color: #f3f0e8a3; font: 500 13px/1.4 var(--font-body); }
+.loadbar .track { background: #f3f0e82e; } .loadbar .fill { background: #f5c21b; }
+.h-ui { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+.h-ui button { pointer-events: auto; min-height: 46px; padding: 0 24px; border: 0; border-radius: 10px; cursor: pointer; font: 700 15px/1 var(--font-body); font-stretch: 112%; color: #25282b; background: #f5c21b; box-shadow: 0 3px 0 #b98f06; }
+.h-ui button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b98f06; }
+.h-ui button[aria-pressed="true"] { background: #f3f0e8; box-shadow: 0 3px 0 #8f8b80; }
+.h-ui button:focus-visible { outline: 2.5px solid #f5c21b; outline-offset: 3px; }
+</style>
+<div class="page">
+  <header>
+    <div class="eyebrow">Grain bin robot · rover module · V2 · 1.5x scale · for Spark</div>
+    <h1>Rover V2</h1>
+    <p class="lede">Motors inside the drums, electronics on a lift-out tray under a clear 4 in cover, aluminium end plates with built-in handles, and twin crust-breaker tines. The goBILDA parts, Uno, shield, tilt sensor and XT60 are the real 3D files from your V1 model. The servo, buck converter, perfboard, servo board, camera and bearings are the ones you ordered, drawn to the sizes on their listings. Both pipes are used at the 12 in they arrive in, so the rover is 1 in shorter than first drawn. Drag to rotate, scroll or pinch to zoom, tap a part to name it.</p>
+  </header>
+
+  <div class="viewer" id="viewer">
+    <div class="fallback" id="fallback">Loading the model…</div>
+    <div class="legend" id="legend" aria-hidden="true"></div>
+    <div class="h-ui"><button id="h-apart" type="button" aria-pressed="false">Pull apart</button></div>
+    <div class="loadbar" id="loadbar"><span id="loadtext">Loading the model…</span><div class="track"><div class="fill" id="loadfill"></div></div></div>
+  </div>
+
+  <div class="controls">
+    <div><span class="ctl-label">View</span><span class="seg" id="views">
+      <button data-view="iso" aria-pressed="true">Angle</button><button data-view="elec" aria-pressed="false">Electronics</button><button data-view="front" aria-pressed="false">Front</button><button data-view="side" aria-pressed="false">Side</button><button data-view="top" aria-pressed="false">Top</button><button data-view="rear" aria-pressed="false">Rear</button><button data-view="drum" aria-pressed="false">Inside drum</button>
+    </span></div>
+    <div><span class="ctl-label">Show</span><span class="seg">
+      <button id="t-dims" aria-pressed="false">Dimensions</button><button id="t-inside" aria-pressed="false">Cut open</button><button id="t-cover" aria-pressed="true">Cover on</button><button id="t-spin" aria-pressed="false">Drive</button><button id="t-moves" aria-pressed="false">What moves</button><button id="t-explode" aria-pressed="false">Pull apart</button><button id="t-sleeve" aria-pressed="false">Sleeve apart</button><button id="t-corn" aria-pressed="true">Corn</button><button id="t-lift" aria-pressed="true">Tether</button><button id="t-tine" aria-pressed="true">Tines down</button>
+    </span></div>
+  </div>
+  <div class="controls">
+    <div><span class="ctl-label">Parts</span><span class="seg" id="cats"></span></div>
+    <div><span class="seg"><button id="c-all">All</button><button id="c-printed">Printed only</button><button id="c-bought">Bought only</button></span></div>
+    <div><button class="mini" id="c-unhide" hidden>Show hidden parts</button></div>
+  </div>
+  <div class="info" id="info" aria-live="polite">Tap any part to see what it is.</div>
+
+  <section class="two">
+    <div>
+      <h2>How the electronics come out</h2>
+      <ul class="changes">
+        <li>The clear cover is a thin polycarbonate sheet bowed into a half-round. Its edges drop into a groove along each side of the base.</li>
+        <li>The Uno, shield, buck converter and perfboard sit on one tray. The tray rests on the two groove strips, so the 9 mm space under it is a cable duct.</li>
+        <li>Every wire in the model ends on its real terminal, socket or header pin, with the colours from your V1 wiring guide.</li>
+        <li>All four encoder wires (red, black, blue, white) and both motor power wires are drawn coming out of each motor. Use "Cut open" to see them.</li>
+        <li>The encoder wires are too short, so each one is extended with new wire of the same colour. Every solder joint is a yellow sleeve: four inside each motor tube and four just inside the enclosure.</li>
+        <li id="enc-note"></li>
+        <li>Unplug the cables, lift the tray out, and solder on the bench.</li>
+        <li>Tether power, the Uno's USB and the camera cable come in through the rear plate: an XT60, a USB-B jack and a TPU grommet.</li>
+        <li>The camera sits in a small pod on the front plate and looks out between the two tines.</li>
+      </ul>
+      <h2 style="margin-top:18px">Lifting it</h2>
+      <ul class="changes">
+        <li>Carry it by the two hand-holds. Each has a black TPU liner so the cut edge doesn't dig in.</li>
+        <li>To hang it, four cords run from grommets in the plates to one steel ring above the middle, so it hangs level.</li>
+        <li>Tether concept: one braided sleeve holds the lift cord, the power pair and both USB cables. The cord is cut shorter than the wires, so the cord carries the weight and the wires stay slack.</li>
+        <li>No winch in V2. The tether is shown to explain the idea.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Main sizes</h2>
+      <div class="sheet"><table><tbody id="sizes"></tbody></table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What's in it</h2>
+    <p class="note">Listed the same way as the Rover V1 page: grouped by how each part is made or where it comes from. Click a row to light those parts up in the viewer; click it again to clear. The eye button hides or shows that row's parts. Click a group heading to light up the whole group. Tapping a part in the viewer marks its row here and lets you hide just that one part.</p>
+    <div class="sheet"><table id="bom">
+      <thead><tr><th>Show</th><th>Qty</th><th>Part</th><th>Size / where used</th><th>How you get it</th></tr></thead>
+      <tbody id="bom-body"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<script type="application/json" id="vendor">[["motor", "#8c8f94", 0, 4664, 27984, 15822, 2, [-117.6946, -17.8034, -17.8042], [72.19, 35.61, 35.6069]], ["motor", "#121214", 59628, 6468, 98436, 20688, 2, [-125.2546, -18.4123, -18.3938], [18.3, 36.8402, 36.7271]], ["motor", "#212124", 139812, 18592, 251364, 54948, 2, [-120.1119, -16.719, -11.5852], [74.9273, 33.4412, 23.169]], ["motor", "#ede8d6", 361260, 200, 362460, 348, 2, [-118.6046, -17.4428, -13.4145], [7.19, 13.1522, 13.1522]], ["motor", "#fac20f", 363156, 224, 364500, 612, 2, [-89.9546, -18.7422, -18.666], [34.15, 37.4937, 37.3586]], ["motor", "#a8abb0", 365724, 10315, 427616, 37194, 2, [-50.9546, -8.4984, -8.4388], [46.95, 17.0, 16.8761]], ["motor", "#333338", 502004, 66608, 901652, 196758, 4, [-50.3046, -17.9777, -17.9807], [38.7, 35.9585, 35.96]], ["motor", "#cccfd4", 1688684, 46186, 1965800, 131772, 2, [-17.1046, -15.9484, -18.0007], [17.1, 31.9, 36.0]], ["motorshaft", "#a8abb0", 2229344, 7936, 2276960, 23232, 2, [-17.1046, -4.4825, -4.4848], [40.6, 8.9681, 8.9681]], ["motorshaft", "#212124", 2323424, 1052, 2329736, 3036, 2, [-3.9296, -5.3264, -5.7007], [0.85, 10.656, 13.061]], ["hub", "#cccfd4", 2335808, 30796, 2520584, 89484, 2, [-0.005, -12.6862, -15.8994], [10.0, 25.3725, 31.7988]], ["hub", "#212124", 2699552, 12688, 2775680, 36792, 2, [0.5014, -12.8984, -12.1569], [6.9872, 25.7968, 24.3138]], ["collar", "#cccfd4", 2849264, 6420, 2887784, 18780, 2, [-0.0017, -10.0019, -9.9733], [9.5, 19.9943, 19.9718]], ["collar", "#212124", 2925344, 7531, 2970532, 22152, 2, [1.4983, -7.2547, -9.4586], [7.0, 14.0, 7.0]], ["rexshaft", "#a8abb0", 3014836, 18366, 3125032, 54366, 2, [-0.001, -3.5032, -4.0039], [40.0, 7.0, 7.9999]], ["rexshaft", "#212124", 3233764, 700, 3237964, 1968, 2, [3.299, -6.1442, -5.9285], [0.7, 12.2861, 12.0743]], ["bearing", "#212124", 3241900, 8676, 3293956, 39096, 2, [0.3302, -9.559, -9.5694], [6.3396, 19.1243, 19.1373]], ["bearing", "#a8abb0", 3372148, 5560, 3405508, 21840, 2, [0.0, -11.0, -11.0], [7.0, 22.0, 22.0]], ["uno", "#007899", 3449188, 8904, 3502612, 26652, 2, [-68.58, -26.67, -1.65], [68.58, 53.34, 1.65]], ["uno", "#735940", 3555916, 44430, 3822496, 160428, 2, [-60.436, -22.058, 0.0], [49.752, 47.184, 5.81]], ["uno", "#c7c7cc", 4143352, 6983, 4185252, 20292, 2, [-42.975, -18.2075, -4.15], [49.325, 20.9855, 15.2]], ["uno", "#ebebe6", 4225836, 718, 4230144, 1608, 2, [-9.78, -17.0, 0.0], [15.75, 11.3, 10.68]], ["uno", "#1a1a1c", 4233360, 80481, 4716248, 231267, 4, [-67.41, -25.833, -4.2], [72.38, 51.528, 15.2]], ["uno", "#f2f2f2", 5641316, 3376, 5661572, 10464, 2, [-60.42, -16.017, 0.0], [34.48, 9.047, 0.8]], ["shield", "#1a5c2e", 5682500, 26720, 5842820, 72444, 2, [-65.024, -25.658, 11.15], [65.024, 51.308, 7.6748]], ["imu", "#0f0f12", 5987708, 8686, 6039824, 26244, 2, [-12.7, -8.89, 0.0], [25.4, 17.78, 1.57]], ["imu", "#1a1a1c", 6092312, 5456, 6125048, 13224, 2, [-8.684, -4.625, 1.57], [14.767, 8.727, 1.4]], ["imu", "#ede8d6", 6151496, 976, 6157352, 1920, 2, [-12.635, -3.0, 1.57], [25.27, 6.0, 2.96]], ["imu", "#f2f2f2", 6161192, 24, 6161336, 36, 2, [-10.2712, 3.233, 1.57], [2.2272, 0.9, 0.1]], ["xt60m", "#e6bf59", 6161408, 2967, 6179212, 10371, 2, [-2.15, -2.15, -4.5], [11.5, 4.3, 19.1]], ["xt60m", "#f5cc0d", 6199956, 1092, 6206508, 3000, 2, [-4.35, -4.05, 0.0], [15.9, 8.1, 16.0]]]</script>
+<script type="importmap">
+{ "imports": {
+  "three": "./rover-three.module.min.js",
+  "three/addons/controls/OrbitControls.js": "./rover-OrbitControls.js",
+  "three/addons/renderers/CSS2DRenderer.js": "./rover-CSS2DRenderer.js",
+  "three/addons/environments/RoomEnvironment.js": "./rover2-RoomEnvironment.js",
+  "three/addons/geometries/RoundedBoxGeometry.js": "./rover2-RoundedBoxGeometry.js",
+  "three/addons/utils/BufferGeometryUtils.js": "./rover2-BufferGeometryUtils.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const VENDOR = JSON.parse(document.getElementById('vendor').textContent);
+const wrap = document.getElementById('viewer');
+const info = document.getElementById('info');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CAP = location.search.includes('cap');   // frame capture for the page's scroll scene: instant moves, shadows on, no corn
+const LITE = CAP || location.search.includes('lite');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------------- key numbers (mm). CAD frame: X forward to the tines, Y left, Z up, Z = 0 at the flight bottoms -------------
+const D = {
+  axisZ: 66.5, drumY: 132.5, pvcL: 304.8, flightOD: 133, sleeveOD: 79, pitch: 95,
+  p25: { od: 73.03, id: 62.71, idMin: 61.32 }, p15: { od: 48.26, odMax: 48.41, id: 40.89, idMin: 39.73 },
+  motorMax: 37.50, b6811: { id: 55, od: 72, w: 9 },
+  plateX: 177.4, plateT: 3.18,
+  // enclosure: printed PETG base (two halves), bowed polycarbonate cover
+  baseW: 108, floorZ: 48, wallTop: 78, stripTop: 60, coverCZ: 70, coverR: 50.25, coverT: 0.5, bulkX: 163.4,
+  trayTop: 63, unoX: -112, unoZ: 67.65,           // Uno PCB top; USB edge of the board at unoX
+  buck: { l: 65.5, w: 40, h: 25, x0: -24 },       // DROK listing: 2.58 x 1.57 x 0.98 in
+  perf: { l: 90, w: 70, t: 1.6, x0: 49 },         // ELEGOO kit, the 7 x 9 cm board
+  servo: { l: 40.17, w: 20, h: 39.73, ears: 54.48, spline: 45.3, earLo: 29.0, earHi: 30.48 },   // listing drawing (DSSERVO DS3235, 35 kg)
+  cam: 32, camHole: 28                              // Arducam UC-A55 board: 32 x 32, mounting holes 28 apart
+};
+const S = 165 - D.pvcL / 2;                         // each end moved in by this much when the pipes went from 330 mm to 12 in (304.8 mm)
+const PIV = new THREE.Vector3(D.plateX + D.plateT + 22.82, 0, 138);   // tine cross-shaft axis
+const MOTOR_PIECE = 140, PIN_PIECE = 45;            // lengths of the V1 encoder cable kept at each end (mm)
+const coverInnerZ = y => D.coverCZ + Math.sqrt(Math.max(0, (D.coverR - D.coverT / 2) ** 2 - y * y));
+
+// ---------------- fit checks + sizes ----------------
+const f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
+const shieldTop = D.unoZ + 22.72, buckTop = D.trayTop + D.buck.h + 1.5, pcaTop = D.trayTop + 6 + D.perf.t + 10 + 1.6 + 8.5;
+const RUN = {};   // cable run lengths in mm, measured from the wiring paths further down
+const r5 = v => Math.round(v / 5) * 5;
+const checksList = () => {
+  const enc = Math.max(RUN.enc1, RUN['enc-1']), newWire = Math.ceil((enc - MOTOR_PIECE - PIN_PIECE + 40) / 10) * 10, mot = Math.max(RUN.motor1, RUN['motor-1']);
+  return [
+  ['Motor inside the 1-1/2 in tube', f2((D.p15.idMin - D.motorMax) / 2) + ' mm a side', 'ok', 'Fits',
+   'Widest point of the real motor is 37.50 mm (goBILDA\'s 3D file). Typical pipe gives 1.70 mm a side; the worst case the pipe standard allows still slides in. Slide a motor in when the pipe arrives, before gluing.'],
+  ['Motor tube inside the drum pipe', f2((D.p25.idMin - D.p15.odMax) / 2) + ' mm a side', 'ok', 'Fits', 'The drum turns around the tube without touching it.'],
+  ['Motor and puck in a 12 in tube', f1(D.pvcL - 125.25 - 10) + ' mm spare', 'ok', 'Fits', 'Motor body 125.25 mm plus the 10 mm puck, in a 304.8 mm tube. The empty part holds the cable joints.'],
+  ['Pipes used as delivered', '12 in = 304.8 mm', 'chk', 'Measure', 'Drums and motor tubes are both 12 in, uncut. The tube stops 1.5 mm inside the front plate hole, so one length works for both. Measure all four when they arrive: the cap depth is set to the real length before the caps are printed.'],
+  ['Printed collar under the 6811 bearing', f2((D.b6811.id - D.p15.odMax) / 2) + ' mm wall', 'ok', 'Fits', 'HARFINGTON 6811-2RS, 55 × 72 × 9 mm.'],
+  ['Flight tips to the base walls', f1(D.drumY - D.flightOD / 2 - D.baseW / 2) + ' mm a side', 'ok', 'Fits', 'Drum centres are 265 mm apart.'],
+  ['Flight tips to the clear cover', f1(Math.hypot(D.drumY, D.coverCZ - D.axisZ) - D.flightOD / 2 - D.coverR) + ' mm', 'ok', 'Fits', ''],
+  ['Room beside the Uno', f1((2 * D.coverR - D.coverT - 53.34) / 2) + ' mm a side', 'ok', 'Fits', 'V1 had almost none. This is with the cover on; with it off the whole top is open.'],
+  ['Jumper plugs in the Uno headers, under the cover', f1(coverInnerZ(25.4) - (D.unoZ + 21.22 + 14)) + ' mm', 'ok', 'Fits', 'The tallest thing in the enclosure: 14 mm plugs standing in the shield headers. The Uno sits on a nylon nut and washer (about 3 mm) because the standoff kit starts at 6 mm.'],
+  ['Buck converter under the cover', f1(coverInnerZ(D.buck.w / 2) - buckTop) + ' mm', 'ok', 'Fits', '65.5 × 40 × 25 mm in its case, from the listing.'],
+  ['Plug on the servo board, under the cover', f1(coverInnerZ(21.7) - (pcaTop + 7)) + ' mm', 'ok', 'Fits', 'Servo board on the kit\'s 10 mm standoffs. The 70 × 90 mm perfboard has 15 mm each side.'],
+  ['Parts along the tray', '260 of ' + Math.round(2 * D.bulkX) + ' mm', 'ok', 'Fits', 'USB plug 36 + Uno 69 + buck 65.5 + perfboard 90. About ' + Math.round(2 * D.bulkX - 260) + ' mm spare for wiring, after the rover got 1 in shorter.'],
+  ['Cables in the duct under the tray', '9 mm tall, 2 cables deep', 'ok', 'Fits', 'Motor leads and the camera cable cross at three separate places, never three deep.'],
+  ['Motor lead reach', 'about ' + r5(mot) + ' of 770 mm', 'ok', 'Fits', 'The motor\'s own 470 mm lead plus your 300 mm bullet extension. No soldering. The bullet plugs end up in the duct under the tray.'],
+  ['Encoder cables (soldered extension)', 'run ' + r5(enc) + ' mm, built ' + (MOTOR_PIECE + newWire + PIN_PIECE) + ' mm', 'warn', 'Solder',
+   'The V1 cable is 300 mm, which is too short. Keep ' + MOTOR_PIECE + ' mm at the motor plug and ' + PIN_PIECE + ' mm at the pins, and solder ' + newWire + ' mm of the new 22 AWG wire between them. Eight joints per cable, 16 in all, each under heat shrink and staggered. Joint A sits inside the motor tube; joint B sits just inside the enclosure. Both are shown in yellow.'],
+  ['Servo lead reach', 'about ' + r5(RUN.servo) + ' of 285 mm', 'ok', 'Fits', 'From the servo, along the plate, through the camera pod to the 3-pin header on the perfboard.'],
+  ['Camera cable', 'about ' + r5(RUN.cam) + ' mm inside, of 1 m', 'ok', 'Fits', 'From the back of the camera, along the duct floor and out the rear grommet. The rest, with the USB plug and its ferrite lump, stays outside and joins your extension.'],
+  ['Panel USB lead', '305 mm lead, 60 mm gap', 'warn', 'Coil it', 'The 1 ft lead is much longer than the gap between the rear plate and the Uno, so it makes one long loop over the shield, under the cover (' + r5(RUN.usb) + ' mm drawn). It fits, but it is the untidiest cable in the box.'],
+  ['USB cable length, laptop to Uno', '4.88 of 5.00 m', 'ok', 'Fits', 'The 15 ft cable plus the 1 ft panel lead. Don\'t add an extension on this one.'],
+  ['Camera board in its pod', '4 mm a side', 'chk', 'Measure', 'Board is 32 × 32 mm with holes 28 mm apart (from the listing). The lens height isn\'t given; drawn at 22 mm. Measure it before the pod is printed.'],
+  ['Cover bend radius', '100 × sheet thickness', 'warn', 'Watch', 'The sheet you ordered is 0.5 mm (0.020 in) polycarbonate, which bows to a 4 in half-round without stress cracks. Cut it with scissors, not the laser.'],
+  ['End plates above the flight bottoms', '18 mm', 'warn', 'Watch', 'If the rover sinks deeper than this in corn, the plates start to plow. The corn test will show it.'],
+  ['Base floor above the flight bottoms', D.floorZ + ' mm', 'ok', 'Fits', 'Electronics sit well above the corn line.'],
+  ['Width in the 2 ft test tank', 'about 105 mm a side', 'ok', 'Fits', 'Rover is 398 mm wide; the tank is 610 mm.'],
+  ['Lift cords', '4 legs, about 310 mm each', 'ok', 'Fits', 'Paracord is rated far above the rover\'s 5 kg. The cord inside the braid is cut shorter than the wires, so the wires stay slack.'],
+  ['Motor driver against motor stall', '12 A against 9.2 A', 'ok', 'Rated', 'Pololu VNH5019 shield: 12 A continuous per channel. goBILDA 5203 motor: 9.2 A at stall.'],
+  ['Supply, fuse and switch', '10 A, 15 A, 25 A', 'ok', 'Rated', 'The bench supply tops out at 10 A, the fuse is 15 A and the inline switch is 25 A. The supply\'s current limit is the real protection. The 14 AWG tether carries this easily.'],
+  ['Servo power', '5 A converter', 'warn', 'Watch', 'The servo can pull several amps if it stalls. Keep the tines off the hard stop in code and set the converter\'s current limit to about 3 A.'],
+  ['Servo board voltage', 'signal only', 'ok', 'Rated', 'The servo\'s 6 V goes straight from the converter to the servo plug. It does not pass through the PCA9685, which is marked 6 V max.'],
+  ['Motor heat inside the tube', 'closed tube', 'warn', 'Watch', 'The motors sit in closed PVC tubes with little airflow. Run in short bursts under load and watch the current readout. PETG parts soften at about 70 °C.']
+  ];
+};
+function renderChecks() {
+  const en = document.getElementById('enc-note'), mx = Math.max(RUN.enc1, RUN['enc-1']);
+  if (en) en.textContent = 'Each encoder cable: keep ' + MOTOR_PIECE + ' mm at the motor plug and ' + PIN_PIECE + ' mm at the pins, and solder ' + (Math.ceil((mx - MOTOR_PIECE - PIN_PIECE + 40) / 10) * 10) + ' mm of new 22 AWG wire of the same colour between them. Eight joints per cable, each under heat shrink.';
+  const ck = document.getElementById('checks'); if (!ck) return;
+  ck.innerHTML = checksList().map(c =>
+    `<tr><td>${c[0]}${c[4] ? `<span class="sub">${c[4]}</span>` : ''}</td><td class="num">${c[1]}</td><td><span class="pill ${c[2] === 'chk' ? 'new' : c[2]}">${c[3]}</span></td></tr>`).join('');
+}
+const sizes = [
+  ['Length, plate to plate', Math.round(2 * (D.plateX + D.plateT)) + ' mm'], ['Length with connectors and tines', 'about 495 mm'], ['Width across the flights', '398 mm'],
+  ['Height to the plate handle', '190 mm'], ['Drums and motor tubes', '12 in (304.8 mm), uncut'], ['Drums: flight OD × pitch', '133 × 95 mm'], ['Drum centres', '265 mm apart'],
+  ['Base', '108 wide × ' + Math.round(2 * D.plateX) + ' long'], ['Tray', '98 × ' + Math.round(2 * D.bulkX - 24) + ' mm'], ['Cover', '4 in half-round, top at 120 mm'], ['Rough weight', 'about 5 kg']
+];
+document.getElementById('sizes').innerHTML = sizes.map(s => `<tr><td>${s[0]}</td><td class="num">${s[1]}</td></tr>`).join('');
+
+// ---------------- parts (table rows) ----------------
+const CATS = { print: '3D printed: PETG', tpu: '3D printed: TPU (flexible)', laser: 'Laser cut: aluminium', gobilda: 'goBILDA', elec: 'Electronics', pvc: 'PVC pipe', hardware: 'Bearings, rod, cover and cord', wires: 'Wires' };
+const CAT_SHORT = { print: 'PETG prints', tpu: 'TPU prints', laser: 'Laser cut', gobilda: 'goBILDA', elec: 'Electronics', pvc: 'PVC', hardware: 'Other bought', wires: 'Wires' };
+const ORD = 'Ordered Nov 11', V1 = 'From V1', PP = 'Print (PETG)', PT = 'Print (TPU)';
+// key: [group, qty, part, size / where used, how you get it]
+const PARTS = {
+  sleeves: ['print', 8, 'Flight sleeve shells', 'Four per drum: two shells around the pipe, split in the middle. Fingers at the middle joint, keys into the drum caps and pins across the long seams line them up. Each prints flat on its seam face. Glued to the pipe, so no holes are drilled in the PVC.', PP],
+  pins:    ['print', 10, 'Alignment pins for the sleeve seams', '8 mm offcuts of 1.75 mm filament, five per drum. They sit in holes in the blade where it crosses a long seam.', 'Cut from the PETG filament'],
+  caps:    ['print', 4, 'Drum end caps', 'Front caps hold the 6811; rear caps hold the 1600. Glued into the pipe ends. Their keys line up and drive the sleeves.', PP],
+  inner:   ['print', 8, 'Tube collars, motor pucks, pin discs, flanges', 'Small rigid parts at each drum end. The collar, puck and flange are glued to the motor tube.', PP],
+  base:    ['print', 2, 'Base: two printed halves', 'One channel with the walls and cover grooves built in, 355 mm long once joined. The front half slides 30 mm into a sleeve on the rear half: epoxy plus two M4 screws.', PP],
+  tray:    ['print', 2, 'Lift-out tray: two printed halves', '98 × 303 mm once joined. The halves overlap 20 mm and lock with three fingers, then glue. Printed posts hold the Uno. Rests on the groove strips.', PP],
+  bulk:    ['print', 2, 'Enclosure end walls', 'Half-round ends the cover closes onto. Bolt to the plates.', PP],
+  pod:     ['print', 1, 'Camera pod', 'Holds the camera board on the front plate behind a clear window.', PP],
+  bracket: ['print', 6, 'Servo bracket, shaft coupler, bushing blocks, hard stops', 'Front plate.', PP],
+  tines:   ['print', 2, 'Crust-breaker tines', 'Printed first. Laser cut from 1/8 in steel later if the printed ones flex.', PP + ' first'],
+  tplug:   ['tpu', 2, 'Tube end plugs', 'Grip the motor cable and keep dust out of the motor tubes.', PT],
+  gasket:  ['tpu', 1, 'Camera pod gasket', 'Seals the pod to the front plate.', PT],
+  liner:   ['tpu', 2, 'Hand-hold liners', 'Clip over the edge of each slot. A drop of super glue stops them sliding.', PT],
+  grom:    ['tpu', 4, 'Cord grommets', 'Protect the lift cords from the plate edge.', PT],
+  cgrom:   ['tpu', 1, 'Camera cable insert', 'In the 17 mm rear-plate hole. The ferrite passes the hole; the slit insert then grips the cable.', PT],
+  plates:  ['laser', 2, 'End plates, 1/8 in 5052 aluminium', 'DXF v1 (Nov 15). Holes sized with clearance so no hole depends on a part not yet measured; the printed parts do the exact fits.', 'SendCutSend, not ordered yet'],
+  motor:   ['gobilda', 2, 'goBILDA 5203 motor', 'Real 3D file. 37.5 mm at its widest, 148.75 mm with shaft.', V1],
+  hub:     ['gobilda', 2, 'goBILDA 1309 Sonic Hub', 'Carries the pin disc that turns the drum.', V1],
+  stub:    ['gobilda', 2, 'goBILDA 2106 REX stub axle, 40 mm', 'Fixed rear axle.', V1],
+  collar:  ['gobilda', 2, 'goBILDA 2910 clamping collar', 'Holds the stub in the rear plate.', V1],
+  b1600:   ['gobilda', 2, 'goBILDA 1600 bearing, 8 × 22 × 7', 'Rear of each drum.', V1],
+  uno:     ['elec', 1, 'Arduino Uno + Pololu VNH5019 shield', 'On four printed posts on the tray, USB toward the rear.', V1],
+  imu:     ['elec', 1, 'LSM6DSOX tilt sensor', 'On the tray at the rover\'s centre.', V1],
+  xt60:    ['elec', 1, 'XT60 connector', 'In the rear plate for the tether.', V1],
+  servo:   ['elec', 1, 'DS3235SG servo, 180° (ZOSKAY)', '40 × 20 × 40 mm body, 55 across the ears, 45 to the shaft tip, 285 mm lead. Aluminium arm included.', ORD],
+  pca:     ['elec', 1, 'PCA9685 servo board (Dorhea)', 'About 62 × 25 mm, on 10 mm standoffs. Sends the servo signal only.', ORD],
+  buck:    ['elec', 1, 'DROK buck converter with case', '65.5 × 40 × 25 mm. Set to 6.0 V before the servo is connected.', ORD],
+  perf:    ['elec', 1, 'Perfboard, 7 × 9 cm (ELEGOO kit)', 'Socket headers for the two encoders and the tilt sensor, the 3-pin servo header and one screw terminal for 6 V.', ORD],
+  cam:     ['elec', 1, 'Arducam 5MP USB camera (UC-A55)', '32 × 32 mm board, holes 28 mm apart, 95° lens, 1 m cable that unplugs at the board.', ORD],
+  panel:   ['elec', 1, 'Panel USB-B jack with 1 ft lead (Tripp Lite)', 'In the rear plate, so the tether unplugs. The lead makes one loop over the shield.', ORD],
+  pvc25:   ['pvc', 2, '2-1/2 in Sch 40 PVC drum core', '73.0 mm OD, 12 in (304.8 mm) long, used as delivered. Spins with the flights.', ORD],
+  pvc15:   ['pvc', 2, '1-1/2 in Sch 40 PVC motor tube', '48.3 mm OD, 12 in (304.8 mm) long, used as delivered. Fixed to the front plate; the motor slides inside.', ORD],
+  b6811:   ['hardware', 2, '6811-2RS bearing (HARFINGTON, pack of 2)', '55 × 72 × 9 mm, in the front cap of each drum.', ORD],
+  xshaft:  ['hardware', 1, 'Tine cross-shaft: 5/16 in stainless rod (K&S)', '7.94 mm diameter, cut to 138 mm. Stays straight: it is the axle the tines turn on.', ORD],
+  cover:   ['hardware', 1, 'Clear polycarbonate sheet, 0.5 mm (Zoro)', 'Cut to 351 × 197 mm with scissors and bowed into the grooves. Foam tape seals it.', ORD],
+  bridle:  ['hardware', 1, 'Lift cords: 550 paracord (Triberion)', 'Four legs, about 300 mm each, from the plates to one ring. Not bungee: it must not stretch.', ORD],
+  braid:   ['hardware', 1, 'Braided cable sleeve, 1/2 in (Alex Tech)', 'One sleeve around the lift cord, the power pair and both USB cables. Also covers the motor cables on the front plate.', ORD],
+  ring:    ['hardware', 1, 'Steel ring, about 25 mm', 'Where the four lift cords meet. Only for the hanging demo.', 'Optional, not ordered'],
+  wires:   ['wires', '', 'Cables and plugs', 'Every run goes to its real terminal or pin: motors, encoders, servo, camera, tilt sensor, USB and power.', 'V1 cables + new 22 AWG wire'],
+  splice:  ['wires', 16, 'Solder joints on the encoder cables', 'Eight per cable: four inside the motor tube (joint A) and four just inside the enclosure (joint B). Shown in yellow.', 'You solder these']
+};
+
+// ---------------- renderer, scene ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = !LITE || CAP; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+wrap.prepend(renderer.domElement);
+const labelRenderer = new CSS2DRenderer(); labelRenderer.domElement.className = 'labels'; wrap.appendChild(labelRenderer.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 5, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.53;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6250, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(380, 820, -260); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -560, right: 560, top: 560, bottom: -560, near: 100, far: 2000 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; scene.add(sun);
+const rim = new THREE.DirectionalLight(0xdfe8ff, 0.7); rim.position.set(-600, 300, 500); scene.add(rim);
+
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);   // CAD Z-up -> screen Y-up
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------------- materials ----------------
+const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55 }, o));
+const M = {
+  petg: new THREE.MeshPhysicalMaterial({ color: 0x222428, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.55, side: THREE.DoubleSide }),
+  petgGrey: new THREE.MeshPhysicalMaterial({ color: 0x4a4f55, roughness: 0.5, clearcoat: 0.2, side: THREE.DoubleSide }),
+  tpu: new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }),
+  cord: new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.92 }),
+  pvc: new THREE.MeshPhysicalMaterial({ color: 0xeceae3, roughness: 0.38, clearcoat: 0.3, side: THREE.DoubleSide }),
+  alu: new THREE.MeshPhysicalMaterial({ color: 0x9aa3ad, metalness: 0.7, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 }),
+  steel: std(0xc3c7cc, { metalness: 0.92, roughness: 0.24, side: THREE.DoubleSide }),
+  orange: new THREE.MeshPhysicalMaterial({ color: 0xd2531c, metalness: 0.2, roughness: 0.42, clearcoat: 0.6 }),
+  seal: std(0xc8451c, { roughness: 0.7, side: THREE.DoubleSide }),
+  blackAcr: new THREE.MeshPhysicalMaterial({ color: 0x0e0f11, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  smokeAcr: new THREE.MeshPhysicalMaterial({ color: 0xc3cad1, roughness: 0.35, clearcoat: 0.6, transparent: true, opacity: 0.5, depthWrite: false }),
+  clear: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, transparent: true, opacity: 0.14, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
+  clearCase: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false }),
+  pcbBlue: std(0x1d4f9a), pcbGreen: std(0x1f7a3d, { roughness: 0.6 }), pcbBlack: std(0x101114, { roughness: 0.45 }),
+  black: std(0x141517, { roughness: 0.5 }), white: std(0xeeeee8), nylon: std(0xe8e6de, { roughness: 0.6 }),
+  brass: std(0xc9a14a, { metalness: 0.9, roughness: 0.3 }), gold: std(0xd9b24a, { metalness: 0.9, roughness: 0.25 }),
+  copper: std(0xc4743a, { metalness: 0.85, roughness: 0.3 }), silver: std(0xd6d8da, { metalness: 0.85, roughness: 0.28 }),
+  termBlue: std(0x1a66c2), termGreen: std(0x3aa655), potBlue: std(0x2456c8), red: std(0xc8261e), yellow: std(0xe0b81c),
+  servoBlue: new THREE.MeshPhysicalMaterial({ color: 0x1b8fd8, metalness: 0.75, roughness: 0.3, clearcoat: 0.4 }),
+  led: std(0xffffff, { emissive: 0xfff2d6, emissiveIntensity: 1.6 }),
+  lens: new THREE.MeshPhysicalMaterial({ color: 0x1a1030, roughness: 0.05, metalness: 0.4, clearcoat: 1 }),
+  wireR: std(0xb3261e), wireK: std(0x1a1a1a), wireY: std(0xd9b21a), wireB: std(0x2a62c9), wireW: std(0xe6e6e0), wireO: std(0xe07a1a), wireBr: std(0x5a3418),
+  sleeve: std(0x24272b, { roughness: 0.85 }), ext: std(0x19b3a6, { roughness: 0.5, side: THREE.DoubleSide }), joint: std(0xf2c230, { roughness: 0.45, emissive: 0x3a2c00 })
+};
+const pickMat = std(0xF2B233, { emissive: 0x6a4300, roughness: 0.5, side: THREE.DoubleSide });
+const ghostMat = new THREE.MeshStandardMaterial({ color: 0x9aa09a, roughness: 0.8, transparent: true, opacity: 0.1, depthWrite: false });
+const cutPlanes = [];
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), D.drumY);   // keeps CAD y <= drumY: removes the outer half of the left drum
+const clipCache = new Map();
+function clipped(m) { if (!clipCache.has(m)) { const c = m.clone(); c.clippingPlanes = cutPlanes; c.clipShadows = true; clipCache.set(m, c); } return clipCache.get(m); }
+
+// ---------------- registry ----------------
+const meshes = [];
+function reg(mesh, part, label, opts = {}) {
+  mesh.castShadow = opts.shadow !== false; mesh.receiveShadow = true;
+  mesh.userData = { part, label, ex: opts.ex || V(0, 0, 0), mat: mesh.material, wire: !!opts.wire, chk: !!opts.chk, tag: opts.tag || '', key: meshes.length, sx: opts.sx || null };
+  meshes.push(mesh); return mesh;
+}
+
+// ---------------- geometry helpers ----------------
+function lathe(profile, segs = 96) {   // revolve a (r, x) profile around the X axis
+  const g = new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(Math.max(r, 0.001), x)), segs);
+  g.rotateZ(-Math.PI / 2); return g;
+}
+function ringProfile(rIn, rOut, x0, x1, f = 0.8, fi = f) {
+  const pts = []; const arc = (cr, cx, a0, a1, rr) => { for (let i = 0; i <= 6; i++) { const a = a0 + (a1 - a0) * i / 6; pts.push([cr + rr * Math.cos(a), cx + rr * Math.sin(a)]); } };
+  arc(rIn + fi, x0 + fi, Math.PI, 1.5 * Math.PI, fi);
+  arc(rOut - f, x0 + f, 1.5 * Math.PI, 2 * Math.PI, f);
+  arc(rOut - f, x1 - f, 0, 0.5 * Math.PI, f);
+  arc(rIn + fi, x1 - fi, 0.5 * Math.PI, Math.PI, fi);
+  pts.push(pts[0].slice()); return pts;
+}
+const ring = (rIn, rOut, x0, x1, mat, f, segs) => new THREE.Mesh(lathe(ringProfile(rIn, rOut, x0, x1, f ?? Math.min(0.8, (rOut - rIn) / 3, (x1 - x0) / 3)), segs), mat);
+function bx(sx, sy, sz, x, y, z, mat, r = 0.8) {   // box by centre, softened edges
+  const rr = Math.min(r, sx / 2 - 0.05, sy / 2 - 0.05, sz / 2 - 0.05);
+  const g = rr > 0.25 ? new RoundedBoxGeometry(sx, sy, sz, 2, rr) : new THREE.BoxGeometry(sx, sy, sz);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); return m;
+}
+function cy(axis, r, len, x, y, z, mat, segs = 28) {   // cylinder along a CAD axis, by centre
+  const g = new THREE.CylinderGeometry(r, r, len, segs); if (axis === 'x') g.rotateZ(Math.PI / 2); else if (axis === 'z') g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); return m;
+}
+function tube(points, r, mat, segs = 64) { const c = new THREE.CatmullRomCurve3(points.map(p => V(...p)), false, 'centripetal'); return new THREE.Mesh(new THREE.TubeGeometry(c, segs, r, 8, false), mat); }
+const YZ = new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0));   // shape XY -> CAD YZ, extrude depth -> CAD X
+function extrudeYZ(shape, depth, bevel = 0) {
+  const g = new THREE.ExtrudeGeometry(shape, bevel ? { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 40 } : { depth, bevelEnabled: false, curveSegments: 40 });
+  if (bevel) g.translate(0, 0, bevel);
+  g.applyMatrix4(YZ); return g;
+}
+const circleHole = (s, cx, cz, r) => { const h = new THREE.Path(); h.absarc(cx, cz, r, 0, Math.PI * 2, false); s.holes.push(h); };
+const rectHole = (s, cx, cz, w, h) => { const p = new THREE.Path(); p.moveTo(cx - w / 2, cz - h / 2); p.lineTo(cx + w / 2, cz - h / 2); p.lineTo(cx + w / 2, cz + h / 2); p.lineTo(cx - w / 2, cz + h / 2); p.closePath(); s.holes.push(p); };
+
+const sleeveCheck = { minRun: 1e9, sect: [] };   // filled while the drums are built; read by the test harness
+function flightGeos(hand) {   // four pieces: [rear upper, front upper, rear lower, front lower]
+  // helical flight: tapered, rounded tip, fades out before the cap-key notches at both ends.
+  // The rings sit on a fixed 2 degree grid that starts at the middle joint, so every cut (the middle joint and each crossing of a long seam) falls exactly on a ring and each strip belongs to one shell only
+  const prof = [[39.0, -4.2], [40.6, -3.0], [44, -2.5], [56, -2.0], [63.2, -1.6], [65.7, -1.0], [66.5, 0], [65.7, 1.0], [63.2, 1.6], [56, 2.0], [44, 2.5], [40.6, 3.0], [39.0, 4.2]];
+  const STEP = Math.PI / 90, n = Math.floor(2 * Math.PI * (D.pvcL / 2 - 10) / D.pitch / STEP), N = 2 * n, th0 = -n * STEP, th1 = n * STEP;
+  const P = prof.length, pos = [], idx = [[], [], [], []], run = 0.9;
+  const pt = (th, r, a) => { const e = Math.min(1, (th - th0) / run, (th1 - th) / run), q = e * e * (3 - 2 * e), rr = 39.0 + (r - 39.0) * q, ang = hand * th; return [D.pitch * th / (2 * Math.PI) + a * (0.55 + 0.45 * q), rr * Math.cos(ang), rr * Math.sin(ang)]; };
+  const piece = j => { const thm = (j - n + 0.5) * STEP; return (thm > 0 ? 1 : 0) + (Math.sin(hand * thm) >= 0 ? 0 : 2); };
+  for (let i = 0; i <= N; i++) {
+    const th = (i - n) * STEP; for (const [r, a] of prof) pos.push(...pt(th, r, a));
+    if (i < N) { const tgt = idx[piece(i)]; for (let k = 0; k < P - 1; k++) { const a = i * P + k, b = (i + 1) * P + k; tgt.push(a, b, b + 1, a, b + 1, a + 1); } }
+  }
+  // a flat end face wherever the blade is cut, on both pieces, so a pulled-apart shell shows a solid blade end
+  let nv = (N + 1) * P, runLen = 1;
+  for (let i = 1; i < N; i++) {
+    const pa = piece(i - 1), pb = piece(i); if (pa === pb) { runLen++; continue; }
+    sleeveCheck.minRun = Math.min(sleeveCheck.minRun, runLen); runLen = 1;
+    const th = (i - n) * STEP;
+    for (const pc of [pa, pb]) { const c = nv; pos.push(...pt(th, 44, 0)); for (const [r, a] of prof) pos.push(...pt(th, r, a)); nv += P + 1; for (let k = 0; k < P; k++) idx[pc].push(c, c + 1 + k, c + 1 + (k + 1) % P); }
+  }
+  sleeveCheck.minRun = Math.min(sleeveCheck.minRun, runLen);
+  const attr = new THREE.Float32BufferAttribute(pos, 3);
+  return idx.map(ix => { const g = new THREE.BufferGeometry(); g.setAttribute('position', attr); g.setIndex(ix); g.computeVertexNormals(); return g; });
+}
+
+// ---------------- drums ----------------
+function buildDrum(side) {   // side +1 = left (CAD +Y), -1 = right
+  const y = side * D.drumY, cut = side > 0, mm = m => (cut ? clipped(m) : m);
+  const ex = V(0, side * 110, 0), exIn = V(0, side * 110, 150);
+  const piv = new THREE.Group(); piv.position.set(0, y, D.axisZ); root.add(piv);   // spins
+  const fix = new THREE.Group(); fix.position.set(0, y, D.axisZ); root.add(fix);   // fixed
+  const L = D.pvcL / 2, xF = D.plateX + D.plateT, xT0 = -138.5 + S, xT1 = xT0 + D.pvcL;   // motor tube: 12 in, front end 1.5 mm inside the plate hole
+  piv.add(reg(ring(D.p25.id / 2, D.p25.od / 2, -L, L, mm(M.pvc), 0.5), 'pvc25', 'Drum core: 2-1/2 in Sch 40 PVC, 12 in, uncut', { ex }));
+  // flight sleeve: four shells per drum (upper / lower around the pipe, front / rear along it). Each carries its part of the flight and is glued to the pipe.
+  // Every key has a real notch cut for it, so nothing in the sleeve overlaps:
+  //   fingers on the rear shells (7 mm) drop into notches in the front shells at the middle joint;
+  //   keys on the drum caps drop into notches in the shell ends (the shells stop 2 mm short of the cap face to allow for the pipe's real length);
+  //   loose pins (offcuts of 1.75 mm filament) sit in holes in the blade wherever it crosses a long seam. Nothing sticks out of a seam face, so each shell prints flat on that face.
+  const rS0 = D.p25.od / 2 + 0.3, rS1 = D.sleeveOD / 2, fl = flightGeos(side), CLA = 0.005, FING = 7, NOTCH = 7.2;
+  const sectG = (r0, r1, x0, x1, phi0, dphi, own) => {   // closed solid: a slice of a ring. phi 0 = straight up, angles as the lathe turns
+    if (own) sleeveCheck.sect.push({ own: own + (side > 0 ? ' L' : ' R'), x0: Math.min(x0, x1), x1: Math.max(x0, x1), p0: phi0, p1: phi0 + dphi });
+    const g = new THREE.LatheGeometry([[r0, x0], [r1, x0], [r1, x1], [r0, x1], [r0, x0]].map(q => new THREE.Vector2(q[0], q[1])), Math.max(2, Math.round(dphi / (Math.PI / 24))), phi0, dphi).toNonIndexed(); g.deleteAttribute('uv');
+    const F = [], face = phi => { const sn = Math.sin(phi), cs = Math.cos(phi), v = (r, x) => [r * sn, x, r * cs]; F.push(...v(r0, x0), ...v(r1, x0), ...v(r1, x1), ...v(r0, x0), ...v(r1, x1), ...v(r0, x1)); };
+    face(phi0); face(phi0 + dphi);
+    const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(F, 3)); e.computeVertexNormals();
+    const m = mergeGeometries([g, e]); m.rotateZ(-Math.PI / 2); return m;
+  };
+  const Q = Math.PI / 4;
+  for (const up of [1, -1]) for (const fr of [1, -1]) {
+    const o = { ex, sx: V(fr * 24, 0, up * 64) }, nm = (up > 0 ? 'upper' : 'lower') + ' ' + (fr > 0 ? 'front' : 'rear') + ' shell', a0 = up > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const xe = fr * (L - 2), xn = fr * (L - 2 - NOTCH), parts = [];   // xe = shell end near the cap, xn = bottom of the cap-key notches
+    parts.push(sectG(rS0, rS1, fr > 0 ? NOTCH : 0, xn, a0, Math.PI, nm));                                      // main half ring
+    for (const q of [0, 2]) parts.push(sectG(rS0, rS1, xn, xe, a0 + q * Q, Q, nm));                             // lands between the cap-key notches
+    if (fr > 0) for (const q of [1, 3]) parts.push(sectG(rS0, rS1, 0, NOTCH, a0 + q * Q, Q, nm));               // lands between the finger notches
+    piv.add(reg(new THREE.Mesh(mergeGeometries(parts), mm(M.petg)), 'sleeves', 'Flight sleeve, ' + nm + ': one of four per drum, glued to the pipe. Prints flat on its seam face', o));
+    piv.add(reg(new THREE.Mesh(fl[(fr > 0 ? 1 : 0) + (up > 0 ? 0 : 2)], mm(M.petg)), 'sleeves', 'Flight on the ' + nm + (side > 0 ? ' (right-hand screw)' : ' (left-hand screw)'), o));
+    if (fr < 0) for (const q of [0, 2]) piv.add(reg(new THREE.Mesh(sectG(rS0, rS1, 0, FING, a0 + q * Q + CLA, Q - 2 * CLA, nm + ' finger'), mm(M.ext)), 'sleeves', 'Finger on the rear shell (part of the same print): slots into a notch in the front shell at the middle joint, so the flight lines up across it', o));
+  }
+  // loose alignment pins: where the blade crosses a long seam (every 47.5 mm) it is about 4.7 mm thick, enough for a 2 mm hole in each seam face
+  for (const k of [-2, -1, 0, 1, 2]) { const fr = k ? Math.sign(k) : -side; piv.add(reg(cy('z', 0.875, 8, 47.5 * k, 48 * Math.cos(k * Math.PI), 0, mm(M.ext), 12), 'pins', 'Alignment pin: an 8 mm offcut of 1.75 mm filament. Half sits in a hole in the blade of the lower shell, half in the upper shell, so the blade lines up across the seam', { ex, sx: V(fr * 24, 0, -64) })); }
+  for (const e of [1, -1]) for (let k = 1; k < 8; k += 2) piv.add(reg(new THREE.Mesh(sectG(rS0, rS1, e * (L - 9), e * L, k * Q + CLA, Q - 2 * CLA, 'cap key ' + (e > 0 ? 'front' : 'rear')), mm(M.petgGrey)), 'caps', 'Key on the drum cap (part of the cap): drops into a notch in the sleeve end to line it up and carry the drive, so no screws go into the PVC', { ex }));
+  const fcap = [[28.2, 145], [31.2, 145], [31.2, 165], [40, 165], [43.5, 166.2], [44.5, 168.5], [44.5, 179], [43.2, 182.2], [40.5, 183.4], [32.5, 183.4], [32.5, 179], [36.1, 179], [36.1, 170], [28.2, 170], [28.2, 145]].map(([r, x]) => [r, x - S]);
+  piv.add(reg(new THREE.Mesh(lathe(fcap), mm(M.petg)), 'caps', 'Front drum cap (holds the 6811 bearing)', { ex }));
+  const rcap = [[27.2, -145], [31.2, -145], [31.2, -165], [40, -165], [43.5, -166.2], [44.5, -168.5], [44.5, -176.5], [43.2, -178.6], [40, -179.5], [11.2, -179.5], [11.2, -163.5], [27.2, -161], [27.2, -145]].map(([r, x]) => [r, x + S]);
+  piv.add(reg(new THREE.Mesh(lathe(rcap), mm(M.petg)), 'caps', 'Rear drum cap (holds the 1600 bearing; slots take the drive pins)', { ex }));
+  piv.add(reg(ring(D.b6811.od / 2 - 3.2, D.b6811.od / 2, 170 - S, 179 - S, mm(M.steel), 0.6), 'b6811', '6811-2RS bearing, 55 × 72 × 9', { ex }));
+  fix.add(reg(ring(D.b6811.id / 2, D.b6811.id / 2 + 3.2, 170 - S, 179 - S, mm(M.steel), 0.6), 'b6811', '6811-2RS bearing, 55 × 72 × 9', { ex }));
+  fix.add(reg(ring(D.b6811.id / 2 + 3.2, D.b6811.od / 2 - 3.2, 170.6 - S, 178.4 - S, mm(M.black), 0.3), 'b6811', '6811-2RS bearing: black rubber seal', { ex }));
+  fix.add(reg(ring(D.p15.id / 2, D.p15.od / 2, xT0, xT1, mm(M.pvc), 0.4), 'pvc15', 'Motor tube: 1-1/2 in Sch 40 PVC, 12 in, uncut (fixed)', { ex: exIn }));
+  fix.add(reg(ring(D.p15.od / 2 + 0.1, D.b6811.id / 2, 163 - S, 184 - S, mm(M.petgGrey), 0.6), 'inner', 'Printed collar glued to the tube (carries the 6811)', { ex }));
+  fix.add(reg(new THREE.Mesh(lathe([[24.3, 184.5 - S], [36, 184.5 - S], [38.5, 186.5 - S], [38.5, D.plateX - 0.2], [24.3, D.plateX - 0.2], [24.3, 184.5 - S]]), mm(M.petgGrey)), 'inner', 'Tube flange, bolted to the front plate', { ex }));
+  fix.add(reg(ring(4.5, 20.3, -138.5 + S, -128.5 + S, mm(M.petgGrey), 0.6), 'inner', 'Motor puck: bolts to the motor face, pinned in the tube', { ex: exIn }));
+  fix.add(reg(new THREE.Mesh(lathe([[3.2, xF + 0.2], [27, xF + 0.2], [27, xF + 3], [24.8, xF + 5], [3.2, xF + 5], [3.2, xF + 0.2]]), M.tpu), 'tplug', 'Tube end plug, TPU (grips the motor cable and keeps dust out of the motor tube)', { ex: V(110, side * 110, 0) }));
+  piv.add(reg(ring(4.5, 24, -155 + S, -149.2 + S, mm(M.petgGrey), 0.8), 'inner', 'Pin disc on the Sonic Hub (drives the drum through 2 pins)', { ex }));
+  for (const s of [1, -1]) piv.add(reg(cy('x', 3, 7, -157.9 + S, 20 * s, 0, M.steel, 20), 'inner', 'Drive pin (sits in a slot in the rear cap: torque only)', { ex }));
+  // inside the tube: the motor's own power lead, and the V1 encoder cable with its first set of solder joints (A)
+  const xMB = -128.5 + S + 125.25;   // back of the motor
+  const tc = new THREE.CatmullRomCurve3([[xMB + 1, 0, 6], [xMB + 36, 2, 10], [xMB + 100, 0, 9], [xT1 - 20, 0, 3], [xF + 6, 0, 0]].map(p => V(...p)), false, 'centripetal'), Ltube = tc.getLength();
+  // each wire is drawn on its own, fanned out one above the other so the colours read from the side; they close up again to pass through the end plug
+  const fan = t => Math.min(1, 0.15 + (1 - t) / 0.07);
+  const seg = (t0, t1, dz, r, mat, label) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = t0 + (t1 - t0) * i / 40, q = tc.getPointAt(t); pts.push([q.x, q.y, q.z + dz * fan(t)]); } fix.add(reg(tube(pts, r, mat, 50), 'wires', label, { ex: exIn, wire: true })); };
+  seg(0, 1, -9, 1.3, M.wireR, 'Motor power wire, red (470 mm, fixed to the motor). Not cut: it meets your bullet extension in the duct');
+  seg(0, 1, -12.2, 1.3, M.wireK, 'Motor power wire, black (470 mm, fixed to the motor). Not cut: it meets your bullet extension in the duct');
+  fix.add(reg(bx(7, 6.3, 12.3, xMB + 2.5, 0, 6.2, M.white, 0.5), 'wires', 'Encoder plug (JST-XH, 4-pin) in the socket on the back of the motor. It is the V1 cable\'s own plug', { ex: exIn, wire: true }));
+  [['red, 5 V', M.wireR], ['black, ground', M.wireK], ['blue, signal', M.wireB], ['white, signal', M.wireW]].forEach(([nm, m], k) => { const dz = 4.5 - k * 3, tk = (MOTOR_PIECE + (k - 1.5) * 12) / Ltube;
+    seg(0, tk, dz, 1.0, m, 'Encoder wire (' + nm + '): V1 cable, motor end. About ' + MOTOR_PIECE + ' mm is kept, with its original plug');
+    seg(tk, 1, dz, 1.0, m, 'Encoder wire (' + nm + '): NEW 22 AWG wire of the same colour, soldered on and running to the enclosure');
+    const q = tc.getPointAt(tk), tg = tc.getTangentAt(tk), jn = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 9, 12), M.joint); jn.quaternion.setFromUnitVectors(V(0, 1, 0), tg); jn.position.set(q.x, q.y, q.z + dz * fan(tk));
+    fix.add(reg(jn, 'splice', 'Solder joint A (' + nm + '): the V1 cable meets the new wire here, under heat shrink. Staggered so two joints can never touch', { ex: exIn, wire: true })); });
+  return { piv, fix, ex, exIn, Ltube };
+
+}
+const drums = { 1: buildDrum(1), [-1]: buildDrum(-1) };
+
+// ---------------- end plates ----------------
+const PS = {"note": "End plates, 1/8 in (3.175 mm) 5052 aluminium. Plate coordinates in mm: y across (+y = the rover's left), z up from the ground line. Single source for the DXF files and the 3D model.", "outlineHalf": [[0, 190], [46, 188], [84, 180], [114, 165], [140, 142], [166, 114], [182, 82], [178, 50], [160, 28], [132.5, 18], [105, 24], [82, 40], [50, 46], [0, 46]], "slot": {"hl": 31, "r": 11, "z": 163, "what": "hand-hold"}, "common": [{"d": 8.4, "at": [[-62, 172], [62, 172]], "what": "lift cord (TPU grommet)"}], "front": {"circles": [{"d": 50.0, "at": [[-132.5, 66.5], [132.5, 66.5]], "what": "motor tube end (clearance; the printed flange locates the tube)"}, {"d": 3.4, "polar": {"c": [[-132.5, 66.5], [132.5, 66.5]], "r": 31, "a0": 45, "n": 4}, "what": "M3 screws into the tube flange"}, {"d": 30.0, "at": [[0, 88]], "what": "camera and cables, inside the camera pod"}, {"d": 4.5, "at": [[-34, 58], [34, 58], [-34, 98], [34, 98]], "what": "M4 screws into the front end wall; they also clamp the camera pod flange"}, {"d": 4.5, "at": [[74, 120], [114, 120], [74, 152], [114, 152]], "what": "M4 screws: servo bracket"}, {"d": 4.5, "at": [[22, 122], [22, 140], [-64, 122], [-64, 140]], "what": "M4 screws: shaft bushing blocks"}, {"d": 4.5, "at": [[-46, 101], [-46, 121], [46, 101], [46, 121]], "what": "M4 screws: tine hard stops"}], "rects": []}, "rear": {"circles": [{"d": 8.4, "at": [[-132.5, 66.5], [132.5, 66.5]], "what": "REX stub axle (8 mm)"}, {"d": 4.5, "at": [[-34, 58], [34, 58], [-40, 86], [40, 86]], "what": "M4 screws into the rear end wall"}, {"d": 17.0, "at": [[0, 106]], "what": "camera cable (ferrite passes; TPU insert grips the cable)"}, {"d": 3.4, "at": [[-31, 92], [-1, 92]], "what": "M3 screws: panel USB jack (30 mm centres, Tripp Lite)"}], "rects": [{"w": 16.4, "h": 8.6, "c": [19.6, 92], "what": "XT60 (tether power)"}, {"w": 12.8, "h": 11.6, "c": [-16, 92], "what": "panel USB-B jack (Tripp Lite U025-001-PM)"}]}};   // the same spec file that writes the DXF files for SendCutSend
+const CORD_Y = [-62, 62], CORD_Z = 172;
+const holesOf = which => { const out = []; for (const c of PS.common.concat(PS[which].circles)) { const pts = (c.at || []).slice(); if (c.polar) for (const [cy0, cz0] of c.polar.c) for (let k = 0; k < c.polar.n; k++) { const a = (c.polar.a0 + 360 / c.polar.n * k) * Math.PI / 180; pts.push([cy0 + c.polar.r * Math.cos(a), cz0 + c.polar.r * Math.sin(a)]); } for (const [y, z] of pts) out.push({ y, z, d: c.d, what: c.what }); } return out; };
+function plateShape(front) {
+  const half = PS.outlineHalf;
+  const pts = half.concat(half.slice(1, -1).reverse().map(([y, z]) => [-y, z])).map(([y, z]) => V(y, z, 0));
+  const s = new THREE.Shape(new THREE.CatmullRomCurve3(pts, true, 'centripetal').getSpacedPoints(720).slice(0, -1).map(p => new THREE.Vector2(p.x, p.y)));
+  const w = front ? 'front' : 'rear';
+  for (const h of holesOf(w)) circleHole(s, h.y, h.z, h.d / 2);
+  for (const r of PS[w].rects) rectHole(s, r.c[0], r.c[1], r.w, r.h);
+  const sl = PS.slot, h = new THREE.Path(); h.moveTo(-sl.hl, sl.z - sl.r); h.lineTo(sl.hl, sl.z - sl.r); h.absarc(sl.hl, sl.z, sl.r, -Math.PI / 2, Math.PI / 2, false); h.lineTo(-sl.hl, sl.z + sl.r); h.absarc(-sl.hl, sl.z, sl.r, Math.PI / 2, 1.5 * Math.PI, false); s.holes.push(h);
+  return s;
+}
+function plate(front) {
+  const m = new THREE.Mesh(extrudeYZ(plateShape(front), D.plateT, 0.6), M.alu); m.position.x = front ? D.plateX : -D.plateX - D.plateT;
+  return reg(m, 'plates', front ? 'Front plate, 1/8 in aluminium (DXF v1, Nov 15)' : 'Rear plate, 1/8 in aluminium (DXF v1, Nov 15)', { ex: V(front ? 120 : -120, 0, 0) });
+}
+root.add(plate(true)); root.add(plate(false));
+for (const [w, sx] of [['front', 1], ['rear', -1]]) for (const h of holesOf(w)) {
+  const ex = V(sx * 140, 0, 0);
+  if (/end wall/.test(h.what)) root.add(reg(cy('x', 3.8, 2.2, sx * (D.plateX + D.plateT + 1.1 + (w === 'front' && Math.abs(h.y) < 40 ? 4.5 : 0)), h.y, h.z, M.black, 16), 'plates', 'M4 button-head screw into the ' + w + ' end wall (heat-set insert)' + (w === 'front' ? '; it also clamps the camera pod flange' : ''), { ex, chk: true }));
+  else if (/M4 screws:/.test(h.what)) root.add(reg(cy('x', 3.8, 2.2, D.plateX - 1.1, h.y, h.z, M.black, 16), 'plates', 'M4 button-head screw from inside the plate into a heat-set insert (' + h.what.replace('M4 screws: ', '') + ')', { ex, chk: true }));
+  else if (/tube flange/.test(h.what)) root.add(reg(cy('x', 2.75, 1.7, D.plateX + D.plateT + 0.85, h.y, h.z, M.black, 14), 'plates', 'M3 screw into the printed tube flange', { ex, chk: true }));
+}
+// TPU hand-hold liners (U-channel over the slot edge) and cord grommets
+{
+  const stad = (hl, r, cz, p) => { p.moveTo(-hl, cz - r); p.lineTo(hl, cz - r); p.absarc(hl, cz, r, -Math.PI / 2, Math.PI / 2, false); p.lineTo(-hl, cz + r); p.absarc(-hl, cz, r, Math.PI / 2, 1.5 * Math.PI, false); return p; };
+  const band = (rOut, rIn) => { const sh = stad(31, rOut, 163, new THREE.Shape()); sh.holes.push(stad(31, rIn, 163, new THREE.Path())); return sh; };
+  for (const sx of [1, -1]) {
+    const x0 = sx > 0 ? D.plateX : -D.plateX - D.plateT, x1 = x0 + D.plateT, exP = V(sx * 120, 0, 0);
+    for (const [sh, d, x] of [[band(14.5, 8.4), 1.6, x0 - 1.6], [band(11.2, 8.4), D.plateT, x0], [band(14.5, 8.4), 1.6, x1]]) {
+      const m = new THREE.Mesh(extrudeYZ(sh, d), M.tpu); m.position.x = x; root.add(reg(m, 'liner', 'Hand-hold liner, black TPU (cushions the grip, clips over the slot edge)', { ex: exP }));
+    }
+    for (const y of CORD_Y) {
+      const g = new THREE.Mesh(lathe([[2.7, x0 - 1.6], [7, x0 - 1.6], [7, x0], [4.1, x0], [4.1, x1], [7, x1], [7, x1 + 1.6], [2.7, x1 + 1.6], [2.7, x0 - 1.6]], 32), M.tpu);
+      g.position.set(0, y, CORD_Z); root.add(reg(g, 'grom', 'Cord grommet, TPU (protects the lift cord from the plate edge)', { ex: exP }));
+    }
+  }
+}
+
+// ---------------- enclosure: base, end walls, cover ----------------
+const BX = D.bulkX, W2 = D.baseW / 2, fz = D.floorZ;
+const JX = 0, SLV = 30;   // base joint: the front half slides SLV mm into a sleeve on the rear half
+for (const h of [-1, 1]) {   // -1 = rear half, 1 = front half
+  const x0 = h < 0 ? -D.plateX : JX, x1 = h < 0 ? JX : D.plateX, cx = (x0 + x1) / 2, len = x1 - x0, exB = V(h * 34, 0, -70), nm = h < 0 ? 'Base, rear half' : 'Base, front half';
+  const s0 = Math.max(x0, -BX), s1 = Math.min(x1, BX);
+  root.add(reg(bx(len, D.baseW, 3, cx, 0, fz + 1.5, M.petg, 0.4), 'base', nm + ': floor. Printed PETG, one piece with its walls and groove strips', { chk: true, ex: exB }));
+  for (const s of [1, -1]) {
+    root.add(reg(bx(len, 3, D.wallTop - fz - 3, cx, s * (W2 - 1.5), (D.wallTop + fz + 3) / 2, M.petg, 0.4), 'base', nm + ': side wall, printed with the floor', { chk: true, ex: exB }));
+    root.add(reg(bx(s1 - s0, 3, D.stripTop - fz - 3, (s0 + s1) / 2, s * (W2 - 6), (D.stripTop + fz + 3) / 2, M.petg, 0.4), 'base', nm + ': groove strip, printed with the floor. The cover edge drops between it and the wall, and the tray rests on top', { chk: true, ex: exB }));
+  }
+}
+{
+  const exR = V(-34, 0, -70), sc = JX + (SLV - 8) / 2;
+  root.add(reg(bx(SLV + 8, D.baseW + 6, 3, sc, 0, fz - 1.5, M.petgGrey, 0.6), 'base', 'Joint sleeve under the floor, part of the rear half. The front half slides ' + SLV + ' mm into it, so the two halves line up by themselves; then epoxy', { ex: exR }));
+  for (const s of [1, -1]) {
+    root.add(reg(bx(SLV + 8, 3, D.wallTop - fz + 3, sc, s * (W2 + 1.5), (D.wallTop + fz - 3) / 2, M.petgGrey, 0.6), 'base', 'Joint sleeve outside the wall, part of the rear half', { ex: exR }));
+    root.add(reg(cy('z', 3.7, 2.2, JX + SLV / 2, s * 42, fz - 4.1, M.steel, 20), 'base', 'M4 screw through the joint (left over from V1), with a nut inside. Holds the halves while the epoxy sets', { ex: exR }));
+    root.add(reg(cy('z', 3.9, 3.2, JX + SLV / 2, s * 42, fz + 4.6, M.steel, 6), 'base', 'M4 nut on the joint screw, in the duct beside the cables', { ex: V(34, 0, -70) }));
+  }
+}
+function bulkhead(front) {
+  const s = new THREE.Shape(); const Rb = 49.2; s.moveTo(-Rb, fz + 3.8); s.lineTo(Rb, fz + 3.8); s.lineTo(Rb, D.coverCZ); s.absarc(0, D.coverCZ, Rb, 0, Math.PI, false); s.lineTo(-Rb, fz + 3.8);
+  if (front) circleHole(s, 0, 88, 15); else { rectHole(s, 19.6, 92, 16.4, 8.6); rectHole(s, -16, 92, 12.8, 11.6); circleHole(s, 0, 106, 8.5); }
+  const m = new THREE.Mesh(extrudeYZ(s, D.plateX - BX, 0.8), M.petg); m.position.x = front ? BX : -D.plateX;
+  return reg(m, 'bulk', front ? 'Front end wall (cables and camera pass through the hole)' : 'Rear end wall (holds the tether connectors)', { ex: V(front ? 70 : -70, 0, 0), chk: true, tag: 'bulk' });
+}
+root.add(bulkhead(true)); root.add(bulkhead(false));
+// clear cover: 0.5 mm polycarbonate, straight legs in the grooves and a half-round over the top
+const coverParts = [];
+{
+  const path = []; const R = D.coverR, z0 = fz + 3.5;
+  path.push([-R, z0], [-R, (z0 + D.coverCZ) / 2]);
+  for (let i = 0; i <= 64; i++) { const a = Math.PI - Math.PI * i / 64; path.push([R * Math.cos(a), D.coverCZ + R * Math.sin(a)]); }
+  path.push([R, (z0 + D.coverCZ) / 2], [R, z0]);
+  const xs = [-D.plateX + 2, D.plateX - 2], pos = [], idx = [];
+  path.forEach(([y, z]) => xs.forEach(x => pos.push(x, y, z)));
+  for (let j = 0; j < path.length - 1; j++) { const a = j * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const cv = reg(new THREE.Mesh(g, M.clear), 'cover', 'Clear cover: 0.5 mm polycarbonate bowed into the grooves', { ex: V(0, 0, 230), shadow: false, tag: 'cover' });
+  root.add(cv); coverParts.push(cv);
+  for (const x of xs) {   // edge highlight so the clear sheet reads
+    const e = tube(path.filter((_, i) => i % 2 === 0 || i === path.length - 1).map(([y, z]) => [x, y, z]), 0.45, M.clearCase, 80);
+    reg(e, 'cover', 'Clear cover edge', { ex: V(0, 0, 230), shadow: false, tag: 'cover' }); root.add(e); coverParts.push(e);
+  }
+}
+
+// ---------------- lift-out tray + electronics ----------------
+const trayEx = V(0, 0, 120);
+const T = new THREE.Group(); root.add(T);
+const addT = (m, part, label, o = {}) => { T.add(reg(m, part, label, Object.assign({ ex: trayEx, chk: true }, o))); return m; };
+{
+  const a = -D.bulkX + 8, b = D.bulkX - 16, w = 49, JT = -20, xr = JT - 10, xf = JT + 10;   // half-lap joint from xr to xf, under the back of the buck converter
+  const sR = new THREE.Shape();
+  sR.moveTo(a, -w); sR.lineTo(-42, -w); sR.lineTo(-42, -22); sR.lineTo(-35, -22); sR.lineTo(-35, -w); sR.lineTo(xr, -w); sR.lineTo(xr, w);
+  sR.lineTo(-35, w); sR.lineTo(-35, 22); sR.lineTo(-42, 22); sR.lineTo(-42, w); sR.lineTo(a, w); sR.closePath();
+  { const h = new THREE.Path(); h.absarc(a + 10, -30, 8, 0, Math.PI * 2, false); sR.holes.push(h); }
+  const sF = new THREE.Shape();
+  sF.moveTo(xf, -w); sF.lineTo(b, -w); sF.lineTo(b, -9); sF.absarc(b, 0, 9, -Math.PI / 2, Math.PI / 2, true); sF.lineTo(b, w); sF.lineTo(xf, w); sF.closePath();
+  const exTR = V(-22, 0, 120), exTF = V(22, 0, 120);
+  const slab = (sh, ex, label) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: false, curveSegments: 24 }), M.petg); m.position.z = D.stripTop; T.add(reg(m, 'tray', label, { ex })); };
+  slab(sR, exTR, 'Tray, rear half (printed PETG): carries the Uno. Finger hole at the rear; side notches let the motor leads slip out');
+  slab(sF, exTF, 'Tray, front half (printed PETG): carries the buck converter and the perfboard. Finger notch at the front');
+  T.add(reg(bx(xf - xr, 2 * w, 1.5, JT, 0, D.stripTop + 0.75, M.petgGrey, 0.2), 'tray', 'Tray joint: lower tongue on the rear half. The two halves overlap 20 mm here, which keeps them level and gives the glue its area', { ex: exTR }));
+  // finger joint in the top layer of the overlap: three fingers on the rear half slot into three notches in the front half (Aadi's sketch)
+  const FW = 2 * w / 7, FD = 12, sU = new THREE.Shape(); sU.moveTo(xf, -w); sU.lineTo(xr, -w);
+  for (let k = 0; k < 7; k++) { const y0 = -w + k * FW, y1 = y0 + FW;
+    if (k % 2) { sU.lineTo(xr, y0); sU.lineTo(xr + FD, y0); sU.lineTo(xr + FD, y1); sU.lineTo(xr, y1);
+      T.add(reg(bx(FD - 0.4, FW - 0.4, 1.5, xr + FD / 2, (y0 + y1) / 2, D.stripTop + 2.25, M.petgGrey, 0.2), 'tray', 'Finger on the rear half: slots into a notch in the front half, so the tray halves can\'t slide sideways while the glue sets', { ex: exTR })); }
+    else sU.lineTo(xr, y1); }
+  sU.lineTo(xr, w); sU.lineTo(xf, w); sU.closePath();
+  { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sU, { depth: 1.5, bevelEnabled: false }), M.petg); m.position.z = D.stripTop + 1.5; T.add(reg(m, 'tray', 'Tray joint: upper tongue on the front half, with three notches for the fingers', { ex: exTF })); }
+}
+const TT = D.trayTop;
+// --- Uno + shield (real 3D files added after loading); standoffs, shield terminals and headers drawn from the V1 model's positions
+const unoP = (lx, ly, lz) => [-lx + D.unoX, -ly, lz + D.unoZ];
+for (const [lx, ly] of [[-14, 24.17], [-15.3, -24.03], [-66.1, 19.07], [-66.1, -8.83]]) { const [x, y] = unoP(lx, ly, 0); addT(cy('z', 3.2, 3, x, y, TT + 1.5, M.petgGrey, 20), 'tray', 'Printed post under the Uno, 3 mm tall, with a peg up through the board\'s mounting hole. Part of the tray', { chk: false }); }
+for (const [ly, name] of [[9.97, 'M1 (left motor)'], [-0.03, 'power in (VIN / GND)'], [-10.03, 'M2 (right motor)']]) {
+  const [x, y, z] = unoP(-60.58, ly, 12.72 + 5); addT(bx(8, 10, 10, x, y, z, M.termBlue, 0.6), 'uno', 'Shield screw terminal: ' + name, { tag: 'uno' });
+  for (const d of [-2.5, 2.5]) addT(cy('z', 1.5, 0.4, x, y + d, z + 5.05, M.silver, 12), 'uno', 'Terminal screw', { chk: false });
+}
+for (const [lx, ly, len] of [[-30.23, -24.13, 25.4], [-54.61, -24.13, 20.32], [-36.83, 24.13, 20.32], [-57.15, 24.13, 15.24]]) { const [x, y, z] = unoP(lx, ly, 12.72 + 4.25); addT(bx(len, 2.54, 8.5, x, y, z, M.black, 0.3), 'uno', 'Shield stacking header', { tag: 'uno' }); }
+{ const [x, y, z] = unoP(6.35, -11.35, 5.4); addT(bx(30, 12, 11, x - 15, y, z, M.black, 1.5), 'wires', 'USB-B plug in the Uno (short lead to the rear panel jack)', { wire: true, chk: false }); }
+// --- DROK buck converter in its clear case: 65.5 x 40 x 25
+{
+  const b = D.buck, cx = b.x0 + b.l / 2, G = new THREE.Group(); G.position.set(cx, 0, TT); T.add(G);
+  const add = (m, label, o = {}) => { G.add(reg(m, 'buck', label, Object.assign({ ex: trayEx }, o))); return m; };
+  add(bx(b.l, b.w, 2, 0, 0, 1, M.clearCase, 0.6), 'Buck converter case, bottom plate', { shadow: false });
+  add(bx(b.l, b.w, 2, 0, 0, b.h - 1, M.clearCase, 0.6), 'Buck converter case, top plate', { shadow: false });
+  for (const sx of [1, -1]) for (const sy of [1, -1]) { add(cy('z', 2.6, b.h - 4, sx * 28.5, sy * 16, b.h / 2, M.nylon, 6), 'Case standoff'); add(cy('z', 2.4, 1, sx * 28.5, sy * 16, b.h + 0.5, M.silver, 14), 'Case screw'); }
+  add(bx(61, 37, 1.6, 0, 0, 14, M.pcbBlack, 0.3), 'DROK buck converter board (XL4015, 5 A)');
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(5.6, 3.1, 14, 40), M.copper); tor.position.set(3, 7, 9.2); add(tor, 'Buck converter inductor');
+  add(cy('z', 4, 10, -22, 9, 8.2, M.silver), 'Input capacitor'); add(cy('z', 4, 10, 20, 9, 8.2, M.silver), 'Output capacitor');
+  add(bx(9, 9, 9, -10, 8, 8.7, M.silver, 0.5), 'Heatsink on the regulator chip');
+  add(bx(8, 10, 10, -26.5, -4, 8.2, M.termBlue, 0.6), 'Buck input terminal (12 V in)'); add(bx(8, 10, 10, 26.5, 5, 8.2, M.termBlue, 0.6), 'Buck output terminal (6.0 V out to the servo)');
+  add(bx(14, 13, 7, 23, -10, 9.7, M.silver, 0.6), 'USB-A output (not used)');
+  add(bx(32, 17, 5.5, -3, 4, 17.5, M.pcbBlack, 0.4), 'Voltage and current display');
+  { const c = document.createElement('canvas'); c.width = 300; c.height = 150; const g = c.getContext('2d'); g.fillStyle = '#1a3fd0'; g.fillRect(0, 0, 300, 150); g.fillStyle = '#e4ecff'; g.font = 'bold 62px monospace'; g.textAlign = 'right'; g.fillText('6.00 V', 285, 66); g.fillText('0.00 A', 285, 132);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const p = new THREE.Mesh(new THREE.PlaneGeometry(28, 13.5), new THREE.MeshStandardMaterial({ map: t, emissive: 0x2a50ff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.3 })); p.position.set(-3, 4, 20.3); p.rotation.z = Math.PI; add(p, 'Display: set this to 6.00 V before the servo is connected', { shadow: false }); }
+  for (const x of [5, 17]) { add(bx(9.5, 4.8, 9.5, x, -13, 19.5, M.potBlue, 0.5), x === 5 ? 'Voltage adjust screw (dab of nail polish after setting)' : 'Current limit adjust screw'); add(cy('y', 1.2, 0.6, x - 3, -15.6, 22.6, M.brass, 12), 'Adjust screw'); }
+  for (const y of [5, 13]) add(cy('z', 2.4, 6, 26, y - 2, 20.5, M.red, 16), 'Set / enter button');
+  const env = bx(b.l, b.w, b.h, cx, 0, TT + b.h / 2, M.black); env.visible = false; T.add(reg(env, 'buck', 'Buck converter envelope', { chk: true, tag: 'env' }));
+}
+// --- perfboard 70 x 90 with the PCA9685 on standoffs, encoder socket headers, servo header, 6 V terminal
+{
+  const p = D.perf, cx = p.x0 + p.l / 2, z0 = TT + 6, zt = z0 + p.t, G = new THREE.Group(); G.position.set(cx, 0, 0); T.add(G);
+  const add = (m, part, label, o = {}) => { G.add(reg(m, part, label, Object.assign({ ex: trayEx }, o))); return m; };
+  add(bx(p.l, p.w, p.t, 0, 0, z0 + p.t / 2, M.pcbGreen, 0.3), 'perf', 'Perfboard, 7 × 9 cm, double sided');
+  { const c = document.createElement('canvas'); c.width = 900; c.height = 700; const g = c.getContext('2d'); g.fillStyle = '#1f7a3d'; g.fillRect(0, 0, 900, 700);
+    for (let x = 31; x < 880; x += 25.4) for (let y = 32; y < 680; y += 25.4) { g.fillStyle = '#cfd2cb'; g.beginPath(); g.arc(x, y, 8.5, 0, 7); g.fill(); g.fillStyle = '#0c2a16'; g.beginPath(); g.arc(x, y, 3.8, 0, 7); g.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(p.l - 0.6, p.w - 0.6), new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 })); pl.position.set(0, 0, zt + 0.03); add(pl, 'perf', 'Perfboard, 7 × 9 cm, double sided', { shadow: false }); }
+  for (const sx of [1, -1]) for (const sy of [1, -1]) add(cy('z', 2.6, 6, sx * 42, sy * 32, TT + 3, M.nylon, 6), 'perf', 'M3 nylon standoff, 6 mm');
+  // PCA9685, 62.5 x 25.4, raised 11 mm
+  const pz = zt + 10, py = 14;
+  for (const sx of [1, -1]) for (const sy of [1, -1]) add(cy('z', 2.6, 10, sx * 28.2, py + sy * 9.7, zt + 5, M.nylon, 6), 'pca', 'M3 nylon standoff, 10 mm, under the servo board');
+  add(bx(62.5, 25.4, 1.6, 0, py, pz + 0.8, M.pcbBlue, 0.6), 'pca', 'PCA9685 servo board (Dorhea), about 62 × 25 mm');
+  const pt = pz + 1.6;
+  for (const gx of [-21.6, -7.2, 7.2, 21.6]) [[-10.2, M.black, M.black], [-7.66, M.red, M.red], [-5.12, M.yellow, M.yellow]].forEach(([dy, m]) => {
+    add(bx(10.16, 2.5, 2.5, gx, py + dy, pt + 1.25, m, 0.2), 'pca', 'Servo output pins (4 channels per block: ground, V+, signal)');
+    add(bx(9.4, 0.64, 6, gx, py + dy, pt + 5.5, M.gold, 0.1), 'pca', 'Servo output pins');
+  });
+  add(cy('z', 4, 11, -24, py + 5.5, pt + 5.5, M.black), 'pca', 'Capacitor on the servo supply');
+  add(bx(10.16, 7.6, 10, 6, py + 7.5, pt + 5, M.termGreen, 0.5), 'pca', 'V+ terminal block (marked 6 V max; servo power bypasses it)');
+  add(bx(9.7, 4.4, 1.2, -6, py + 1, pt + 0.6, M.black, 0.2), 'pca', 'PCA9685 chip');
+  add(bx(2.5, 15.2, 2.5, 29.2, py, pt + 1.25, M.black, 0.2), 'pca', 'Control header (I2C from the Uno)'); add(bx(0.64, 14.6, 6, 29.2, py, pt + 5.5, M.gold, 0.1), 'pca', 'Control header pins');
+  // front edge: sockets for everything that plugs in from the front of the rover
+  for (const sy of [1, -1]) add(bx(10.16, 2.54, 8.5, 10, sy * 31, zt + 4.25, M.black, 0.3), 'perf', '4-pin socket header: ' + (sy > 0 ? 'left' : 'right') + ' encoder. The four pins on the V1 cable plug in here (red, black, blue, white)');
+  add(bx(2.54, 7.62, 2.5, 41.6, 27.5, zt + 1.25, M.black, 0.2), 'perf', '3-pin servo header: power from the buck converter, signal from the servo board'); add(bx(0.64, 7, 8.5, 41.6, 27.5, zt + 5, M.gold, 0.1), 'perf', '3-pin servo header');
+  // rear edge: power in, tilt sensor socket, LED switch
+  add(bx(8, 10.16, 10, -39.5, -8, zt + 5, M.termBlue, 0.6), 'perf', 'Screw terminal: 6 V in from the buck converter');
+  add(bx(2.54, 10.16, 8.5, -41.6, 14.5, zt + 4.25, M.black, 0.3), 'perf', '4-pin socket header: the tilt sensor cable\'s pins plug in here');
+  const env = bx(p.l, p.w, pt + 8.5 - z0, cx, 0, (z0 + pt + 8.5) / 2, M.black); env.visible = false; T.add(reg(env, 'perf', 'Perfboard envelope', { chk: true, tag: 'env' }));
+}
+for (const s of [1, -1]) addT(cy('z', 2, 3, s * 9, 34 + s * 6, TT + 1.5, M.nylon, 6), 'imu', 'Tilt sensor standoff', { chk: false });
+
+// ---------------- rear panel: USB-B jack, cable gland, tether ----------------
+const rearEx = V(-140, 0, 0), xR = -D.plateX - D.plateT;
+root.add(reg(bx(2, 38, 13, xR - 1, -16, 92, M.black, 0.6), 'panel', 'Panel-mount USB-B jack (Uno link)', { ex: rearEx }));
+root.add(reg(bx(30, 12, 10.6, xR + 13, -16, 92, M.black, 1.2), 'panel', 'Panel-mount USB-B jack, moulded body (Tripp Lite U025-001-PM)', { ex: rearEx }));
+for (const d of [-15, 15]) root.add(reg(cy('x', 2.6, 1.2, xR - 2.4, -16 + d, 92, M.silver, 12), 'panel', 'Panel jack screw', { ex: rearEx }));
+{ const gl = new THREE.Mesh(lathe([[1.8, xR - 2.5], [11, xR - 2.5], [11, xR], [8.4, xR], [8.4, xR + 12], [1.8, xR + 12], [1.8, xR - 2.5]], 24), M.tpu); gl.position.set(0, 0, 106); root.add(reg(gl, 'cgrom', 'Camera cable insert, printed TPU, in the 17 mm rear hole (the ferrite passes the hole; the insert, slit, then grips the cable)', { ex: rearEx })); }
+// outside cables (tether)
+const W = (pts, r, mat, label, part = 'wires', ex = V(0, 0, 0), parent = root) => parent.add(reg(tube(pts, r, mat, 70), part, label, { ex, wire: true }));
+W([[xR - 2, 0, 106], [xR - 34, 0, 110], [xR - 54, 1, 124], [xR - 63, 2, 140], [xR - 64, 2, 153]], 2, M.wireK, 'Camera USB cable, out through the TPU grommet and up into the braid');
+W([[xR - 24, -16, 92], [xR - 44, -14, 94], [xR - 60, -6, 110], [xR - 65, 0, 134], [xR - 65, 1, 153]], 2.3, M.wireK, 'USB cable to the laptop (Uno), up into the braid');
+root.add(reg(bx(22, 12, 11, xR - 13, -16, 92, M.black, 2), 'wires', 'USB-B plug on the tether', { wire: true }));
+root.add(reg(bx(24, 16.5, 8.6, xR - 24, 19.6, 92, M.yellow, 1.5), 'wires', 'XT60 plug on the tether (12 V)', { wire: true }));
+for (const [d, m] of [[-3.6, M.wireK], [3.6, M.wireR]]) W([[xR - 36, 19.6 + d, 92], [xR - 52, 16 + d, 96], [xR - 62, 8 + d * 0.7, 116], [xR - 64, 3.5 + d * 0.45, 138], [xR - 64, 2 + d * 0.35, 153]], 1.9, m, 'Tether power, 14 AWG, up into the braid');
+
+// ---------------- lift cords, ring and braided tether (concept) ----------------
+const liftParts = [];
+{
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#26282c'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#4a4e55'; g.lineWidth = 5;
+  for (let k = -64; k < 128; k += 16) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 64, 64); g.stroke(); g.beginPath(); g.moveTo(k + 64, 0); g.lineTo(k, 64); g.stroke(); }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(36, 3);
+  M.braid = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
+  const lift = (m, part, label, shadow = true) => { root.add(reg(m, part, label, { wire: true, tag: 'lift', shadow })); liftParts.push(m); return m; };
+  const TOPZ = 436;
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const y = sy * CORD_Y[1], xo = sx * (D.plateX + D.plateT + 6.5);
+    lift(tube([[xo, y, CORD_Z], [sx * (D.plateX - 4), y, CORD_Z + 0.4], [sx * (170 - S), sy * 56, 194], [sx * 96, sy * 31.5, 296], [sx * 9, sy * 3.2, 411], [sx * 1.5, sy * 0.6, TOPZ - 12.6]], 2, M.cord, 60), 'bridle', 'Lift cord (550 paracord): knot outside the plate, through the grommet, up to the ring');
+    const kn = new THREE.Mesh(new THREE.SphereGeometry(5.2, 18, 12), M.cord); kn.position.set(xo, y, CORD_Z); lift(kn, 'bridle', 'Stopper knot');
+  }
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(13, 2.6, 14, 44), M.steel); rg.rotation.x = Math.PI / 2; rg.position.set(0, 0, TOPZ); lift(rg, 'ring', 'Steel ring: the four cords meet here');
+  lift(tube([[0, 0, TOPZ + 12.6], [0, 0, TOPZ + 24], [0, 0, TOPZ + 36]], 2.2, M.cord, 8), 'bridle', 'Lift cord running up inside the braid. It is cut shorter than the wires, so it carries the weight');
+  lift(cy('z', 9.5, 30, 0, 0, TOPZ + 48, M.black, 28), 'braid', 'Junction: the cable braid from the rear plate joins the lift cord here');
+  lift(tube([[0, 0, TOPZ + 58], [0, 0, TOPZ + 170], [3, 0, TOPZ + 330]], 8, M.braid, 40), 'braid', 'Tether (concept): one braided sleeve holding the lift cord, the power pair and both USB cables');
+  lift(cy('z', 7, 20, xR - 64.5, 1.5, 162, M.black, 24), 'braid', 'Start of the cable braid (heat-shrink boot)');
+  lift(tube([[xR - 64.5, 1.5, 170], [xR - 67, 1.5, 228], [-205 + S, 1, 320], [-110, 0, 412], [-36, 0, 462], [-10, 0, TOPZ + 42], [-3, 0, TOPZ + 50]], 5.6, M.braid, 80), 'braid', 'Cable braid: power pair and both USB cables, with slack so it never pulls on the connectors');
+}
+
+// ---------------- camera pod on the front plate ----------------
+const xF = D.plateX + D.plateT, podEx = V(170, 0, 0), CZ = 88;
+{
+  const xP = xF + 1.5;   // pod sits on a 1.5 mm TPU gasket
+  const rr = (w, r) => { const s = new THREE.Shape(), h = w / 2; s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.absarc(h - r, -h + r, r, -Math.PI / 2, 0, false); s.lineTo(h, h - r); s.absarc(h - r, h - r, r, 0, Math.PI / 2, false); s.lineTo(-h + r, h); s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-h, -h + r); s.absarc(-h + r, -h + r, r, Math.PI, 1.5 * Math.PI, false); return s; };
+  const inner = w => { const p = new THREE.Path(), h = w / 2; p.moveTo(-h, -h); p.lineTo(h, -h); p.lineTo(h, h); p.lineTo(-h, h); p.closePath(); return p; };
+  const wall = rr(46, 7); wall.holes.push(inner(40));
+  const m1 = new THREE.Mesh(extrudeYZ(wall, 31), M.petg); m1.position.set(xP, 0, CZ); root.add(reg(m1, 'pod', 'Camera pod, printed PETG', { ex: podEx }));
+  const flS = () => { const f = new THREE.Shape(); f.moveTo(-37, -36); f.lineTo(37, -36); f.lineTo(37, 24); f.lineTo(-37, 24); f.closePath(); circleHole(f, 0, 0, 15); return f; };
+  const ear = (y, z) => { const e = new THREE.Shape(); e.absarc(y, z, 5.6, 0, Math.PI * 2, false); circleHole(e, y, z, 2.25); return e; };
+  const m0 = new THREE.Mesh(extrudeYZ(flS(), 1.5), M.tpu); m0.position.set(xF, 0, CZ); root.add(reg(m0, 'gasket', 'Camera pod gasket, TPU, 1.5 mm (same outline as the pod flange)', { ex: podEx }));
+  const mf = new THREE.Mesh(extrudeYZ(flS(), 3, 0.4), M.petg); mf.position.set(xP, 0, CZ); root.add(reg(mf, 'pod', 'Camera pod flange: clamped by the four front end-wall screws, so the pod needs no holes of its own', { ex: podEx }));
+  for (const [y, z] of [[-34, -30], [34, -30], [-34, 10], [34, 10]]) { const me = new THREE.Mesh(extrudeYZ(ear(y, z), 3, 0.4), M.petg); me.position.set(xP, 0, CZ); root.add(reg(me, 'pod', 'Camera pod flange ear around an end-wall screw', { ex: podEx })); }
+  const face = rr(46, 7); circleHole(face, 0, 0, 12.5);
+  const m2 = new THREE.Mesh(extrudeYZ(face, 3, 0.6), M.petg); m2.position.set(xP + 31, 0, CZ); root.add(reg(m2, 'pod', 'Camera pod front', { ex: podEx }));
+  root.add(reg(cy('x', 14, 1, xP + 34.4, 0, CZ, M.clearCase, 40), 'pod', 'Clear window (offcut from the cover sheet)', { ex: podEx, shadow: false }));
+  const h2 = D.camHole / 2;
+  for (const sy of [1, -1]) for (const sz of [1, -1]) root.add(reg(cy('x', 1.8, 9, xP + 4.5, sy * h2, CZ + sz * h2, M.brass, 6), 'cam', 'M2 standoff, 9 mm (the holes are 28 mm apart)', { ex: podEx }));
+  // camera: Arducam 5MP (OV5648), board UC-A55, 32 x 32, cable socket on the back
+  const cb = xP + 9;
+  root.add(reg(bx(1.6, D.cam, D.cam, cb + 0.8, 0, CZ, M.pcbBlack, 0.4), 'cam', 'Arducam 5MP USB camera board (UC-A55), 32 × 32 mm', { ex: podEx }));
+  for (const sy of [1, -1]) for (const sz of [1, -1]) root.add(reg(cy('x', 2, 0.3, cb + 1.7, sy * h2, CZ + sz * h2, M.gold, 14), 'cam', 'M2 mounting hole', { ex: podEx }));
+  root.add(reg(bx(4.2, 10, 3.6, cb - 2.1, -8.5, CZ - 11.5, M.white, 0.4), 'cam', 'Camera cable socket, 4-pin, on the back of the board', { ex: podEx }));
+  root.add(reg(bx(7, 14, 14, cb + 5.1, 0, CZ, M.black, 0.8), 'cam', 'M12 lens holder', { ex: podEx }));
+  root.add(reg(bx(3, 22, 5, cb + 3.1, 0, CZ, M.black, 0.8), 'cam', 'Lens holder mounting ears', { ex: podEx }));
+  root.add(reg(cy('x', 6, 6, cb + 11.6, 0, CZ, M.black, 32), 'cam', 'M12 lens thread (screws in and out to focus)', { ex: podEx }));
+  root.add(reg(cy('x', 9, 8, cb + 17.6, 0, CZ, M.black, 32), 'cam', '95° wide-angle lens (tip 20 mm from the board face, as measured)', { ex: podEx }));
+  const gl = new THREE.Mesh(new THREE.SphereGeometry(8, 32, 16, 0, Math.PI * 2, 0, 0.95), M.lens); gl.rotation.z = -Math.PI / 2; gl.position.set(cb + 14.3, 0, CZ); root.add(reg(gl, 'cam', '95° wide-angle lens', { ex: podEx }));
+}
+
+// ---------------- crust-breaker: servo, cross-shaft, twin tines ----------------
+const frontEx = V(170, 0, 0);
+{
+  // ZOSKAY DS3235SG, built in its own frame (X length, Y width, Z height from the base) then stood on the plate with the spline on the shaft axis
+  const sv = D.servo, G = new THREE.Group();
+  G.matrixAutoUpdate = false;
+  G.matrix.makeBasis(V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0)).setPosition(PIV.x, 70 + (sv.spline - sv.h) + sv.h, PIV.z - 10.08);
+  root.add(G);
+  const add = (m, label) => G.add(reg(m, 'servo', label, { ex: V(0, -170, 0) }));
+  add(bx(sv.l, sv.w, 9, 0, 0, 4.5, M.black, 1.2), 'DS3235SG servo, bottom cover');
+  add(bx(sv.l + 0.3, sv.w + 0.3, 18, 0, 0, 18, M.servoBlue, 1), 'DS3235SG servo, aluminium middle case');
+  add(bx(sv.l, sv.w, 9, 0, 0, 31.5, M.black, 1.2), 'DS3235SG servo, top case');
+  add(bx(sv.ears, 18.75, sv.earHi - sv.earLo, 0, 0, (sv.earLo + sv.earHi) / 2, M.black, 0.5), 'Servo mounting ears (54.5 mm across, open slots about 49 × 10 mm, underside 29 mm above the base)');
+  add(bx(27, sv.w, sv.h - 36, 6.5, 0, 36 + (sv.h - 36) / 2, M.black, 1), 'DS3235SG servo, gear housing');
+  add(cy('z', 6.4, 1.6, 10.08, 0, sv.h + 0.8, M.black, 28), 'Output shaft boss');
+  add(cy('z', 2.95, sv.spline - sv.h, 10.08, 0, (sv.spline + sv.h) / 2, M.silver, 25), '25T output spline');
+}
+const sy0 = 70;   // tip of the servo spline
+root.add(reg(bx(9.8, 52, 62, xF + 4.9, sy0 + 24, PIV.z - 10, M.petgGrey, 2), 'bracket', 'Servo bracket base on the plate', { ex: V(120, 0, 0) }));
+for (const dz of [1, -1]) root.add(reg(bx(26, 6, 10, xF + 20, sy0 + D.servo.spline - D.servo.earLo + 3, PIV.z - 10.08 + dz * 24.5, M.petgGrey, 1.5), 'bracket', 'Servo bracket arm: the ears sit on it, M3 screws through the slots', { ex: V(120, 0, 0) }));
+for (const y of [-64, 22]) { root.add(reg(bx(8, 16, 32, xF + 4, y, 131, M.petgGrey, 1.5), 'bracket', 'Shaft bushing block, foot (2 M4 screws from inside the plate)', { ex: V(120, 0, 0) })); root.add(reg(bx(24, 12, 18, xF + 20, y, PIV.z, M.petgGrey, 3), 'bracket', 'Shaft bushing block (shaft hole 5 mm from every face)', { ex: V(120, 0, 0) })); }
+for (const y of [-46, 46]) { root.add(reg(bx(8, 11, 32, xF + 4, y, 111, M.petgGrey, 1.5), 'bracket', 'Hard stop foot (2 M4 screws from inside the plate)', { ex: V(120, 0, 0) })); root.add(reg(bx(22, 30, 10, xF + 19, y, PIV.z - 30, M.petgGrey, 2.5), 'bracket', 'Hard stop: the tine load goes into the plate, not the servo gears', { ex: V(120, 0, 0) })); }
+const tines = new THREE.Group(); tines.position.copy(PIV); root.add(tines);
+tines.add(reg(cy('y', 3.97, 138, 0, -1, 0, M.steel, 24), 'xshaft', '5/16 in (7.94 mm) stainless steel cross-shaft, cut to 138 mm', { ex: frontEx }));
+tines.add(reg(cy('y', 7.2, 6, 0, sy0 + 2.7, 0, M.silver, 28), 'servo', 'Aluminium servo arm, 25T clamp (comes with the servo)', { ex: frontEx }));
+tines.add(reg(bx(9, 6, 30, 0, sy0 + 2.7, -15, M.silver, 1.5), 'servo', 'Aluminium servo arm, 25T clamp (comes with the servo)', { ex: frontEx }));
+tines.add(reg(cy('y', 11, 8.5, 0, 59.5, 0, M.petgGrey, 28), 'bracket', 'Printed coupler: clamps the shaft and bolts to the servo arm', { ex: frontEx }));
+tines.add(reg(bx(11, 5.5, 36, 0, sy0 - 3.1, -13, M.petgGrey, 1.5), 'bracket', 'Printed coupler: clamps the shaft and bolts to the servo arm', { ex: frontEx }));
+{
+  const path = new THREE.CatmullRomCurve3([V(0, 0, 0), V(9, 0, -30), V(16, 0, -74), V(30, 0, -114), V(52, 0, -140), V(78, 0, -152)], false, 'centripetal');
+  const sh = new THREE.Shape(), w = 1.6, t = 12.7, r = 1.2;
+  sh.moveTo(-t, -w + r); sh.lineTo(-t, w - r); sh.quadraticCurveTo(-t, w, -t + r, w); sh.lineTo(t - r, w); sh.quadraticCurveTo(t, w, t, w - r); sh.lineTo(t, -w + r); sh.quadraticCurveTo(t, -w, t - r, -w); sh.lineTo(-t + r, -w); sh.quadraticCurveTo(-t, -w, -t, -w + r);
+  const tg = new THREE.ExtrudeGeometry(sh, { steps: 90, extrudePath: path, bevelEnabled: false });
+  for (const y of [-46, 46]) {
+    const t1 = new THREE.Mesh(tg, M.petg); t1.position.y = y; tines.add(reg(t1, 'tines', 'Tine, printed', { ex: frontEx }));
+    tines.add(reg(cy('y', 9, 16, 0, y, 0, M.petg, 28), 'tines', 'Tine clamp hub', { ex: frontEx }));
+    const pt = bx(10, 27, 5, 82, y, -153.5, M.steel, 1.5); pt.rotation.y = 0.35; tines.add(reg(pt, 'tines', 'Tine tip', { ex: frontEx }));
+  }
+}
+let tineAng = 0, tineTarget = 0;
+
+// ---------------- wiring: every run ends on its real terminal, socket or header pin ----------------
+const zt = TT + 6 + D.perf.t, pcx = D.perf.x0 + D.perf.l / 2, ptz = zt + 10 + 1.6;
+const zTerm = D.unoZ + 12.72 + 3.6, xTerm = 60.58 + D.unoX + 4;          // wire-entry face of the shield's screw terminals
+const pin = (xstd, side) => [xstd + D.unoX, side * 24.13, D.unoZ + 21.22];   // top of a shield header socket (side +1 = digital row, -1 = power/analog row)
+const TW = (pts, r, mat, label, part = 'wires') => W(pts, r, mat, label, part, trayEx);
+const plugBox = (sx, sy, h, x, y, z0, mat, label) => root.add(reg(bx(sx, sy, h, x, y, z0 + h / 2, mat, 0.3), 'wires', label, { ex: trayEx, wire: true }));
+const zCam = fz + 3 + 1.7, zDuct = { 1: fz + 3 + 4.5, [-1]: fz + 3 + 6.9 };   // heights in the 9 mm duct: camera cable lowest, then the left motor pair, then the right
+const curveOf = pts => new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal');
+const bead = (curve, t, r, len, mat, part, label) => { const q = curve.getPointAt(t), tg = curve.getTangentAt(t); const j = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12), mat); j.quaternion.setFromUnitVectors(V(0, 1, 0), tg); j.position.copy(q); root.add(reg(j, part, label, { ex: trayEx, wire: true })); };
+
+for (const s of [1, -1]) {
+  const side = s > 0 ? 'Left' : 'Right', o = -s, Ltube = drums[s].Ltube;   // o: the side of the shield this motor's terminal is on (M1 = left motor, as in V1)
+  // outside: one braided sleeve with the 2 motor wires and the 4 encoder wires, from the tube plug into the camera pod and through the plate
+  const outPts = [[xF + 6, s * D.drumY, D.axisZ], [xF + 9, s * 118, 72], [xF + 7, s * 84, 84], [xF + 8, s * 44, 91], [xF + 8, s * 25, 91], [xF + 5, s * 12, 89], [BX + 6, s * 9, 88], [BX - 5, s * 9, 86.5]];
+  const Lout = curveOf(outPts).getLength();
+  W(outPts, 3, M.sleeve, side + ' motor cable in braided sleeve: the 2 motor wires and the 4 new encoder extension wires');
+  // motor pair: down into the duct, cross to the other side under the tray, up through the tray notch, into the screw terminal
+  const [xa, xb] = s > 0 ? [128, 50] : [108, 20], zd = zDuct[s];
+  for (const [e, m] of [[1, M.wireR], [-1, M.wireK]]) {
+    const yT = o * 10 + e * 2.5, w = e * 1.1;
+    const pts = [[BX - 5, s * 9 + w, 86.5], [BX - 9, s * 14 + w, 74], [BX - 12.5, s * 23 + w, zd + 3], [BX - 22, s * 30 + w, zd], [xa, s * 30 + w, zd], [xb, o * 30 + w, zd], [-25, o * 30 + w, zd], [-35, o * 32 + w, zd],
+        [-38.5, o * 41 + w, zd + 2], [-38.5, o * 42 + w, 68], [-38.2, o * 35 + w, 77], [-40, yT, zTerm - 0.6], [-44, yT, zTerm], [xTerm - 0.3, yT, zTerm]];
+    const c = curveOf(pts), Lin = c.getLength(), own = 470 - Ltube - Lout;
+    TW(pts, 1.05, m, side + ' motor lead (' + (e > 0 ? 'red' : 'black') + ') to the M' + (s > 0 ? 1 : 2) + ' terminal: the motor\'s own 470 mm lead, then your 300 mm bullet extension. No soldering');
+    if (own > 8 && own < Lin - 8) bead(c, own / Lin, 2.2, 22, M.gold, 'wires', 'Bullet plugs on the ' + (e > 0 ? 'red' : 'black') + ' wire: the motor\'s own lead ends here and the 300 mm extension begins');
+    RUN['motor' + s] = Ltube + Lout + Lin;
+  }
+  // encoder: the 4 new wires come in from the tube, are soldered to the V1 cable's pin end (joint B), and its pins plug into the socket header beside the perfboard
+  const sxh = pcx + 10, ysk = s * 31; let encIn = 0;
+  plugBox(10.4, 2.6, 14, sxh, ysk, zt + 8.5, M.black, side + ' encoder: the four pins on the V1 cable, in their socket header');
+  ['red 5 V', 'black ground', 'blue signal', 'white signal'].forEach((nm, k) => { const m = [M.wireR, M.wireK, M.wireB, M.wireW][k], b = (k - 1.5) * 0.95, q = (k - 1.5) * 2.54;
+    const c = curveOf([[BX - 5, s * 9, 86.5 + b], [BX - 12, s * 16, 88 + b], [pcx + 48, s * (31.5 + b), 87.5], [pcx + 38, s * (34.6 + b * 0.5), 86.5], [pcx + 22, s * (34.6 + b * 0.5), zt + 21], [sxh + q + 3.5, s * 32.6, zt + 25], [sxh + q, ysk, zt + 25.4], [sxh + q, ysk, zt + 22.5]]);
+    const Lin = c.getLength(), tB = Math.min(0.92, Math.max(0.06, 1 - (PIN_PIECE + (k - 1.5) * 9) / Lin)), sp = c.getSpacedPoints(60).map(p => [p.x, p.y, p.z]), iB = Math.round(tB * 60);
+    TW(sp.slice(0, iB + 1), 0.55, m, side + ' encoder, ' + nm + ': NEW 22 AWG wire, the soldered extension coming from the motor tube');
+    TW(sp.slice(iB), 0.55, m, side + ' encoder, ' + nm + ': V1 cable, pin end (' + PIN_PIECE + ' mm kept, with its original pin)');
+    bead(c, tB, 1.4, 9, M.joint, 'splice', 'Solder joint B, ' + nm + ': new wire to the V1 cable\'s pin end, under heat shrink');
+    encIn = Math.max(encIn, Lin); });
+  RUN['enc' + s] = Ltube + Lout + encIn;
+}
+// servo: 285 mm lead, brown ground / red 6 V / orange signal, onto the 3-pin header
+{
+  const sxk = pcx + 41.6;
+  plugBox(2.6, 7.7, 14, sxk, 27.5, zt + 2.5, M.black, 'Servo plug on the 3-pin header');
+  const a = [[PIV.x, 110.5, PIV.z + 10.1], [PIV.x, 110, PIV.z + 20], [PIV.x - 10, 104, 163], [PIV.x - 18, 84, 163.5], [xF + 4, 66, 152], [xF + 4, 60, 131], [xF + 4, 32, 119], [xF + 6, 12, 113.5], [xF + 8, 8, 108], [xF + 4, 6, 96], [BX + 8, 5, 91], [BX - 8, 9, 93], [sxk + 12, 24, 95.5], [sxk + 5, 27.5, 94.5]];
+  RUN.servo = curveOf(a.concat([[sxk + 0.5, 27.5, zt + 19.5], [sxk, 27.5, zt + 16.4]])).getLength();
+  [[-1, M.wireBr, 'brown ground'], [0, M.wireR, 'red 6 V'], [1, M.wireO, 'orange signal']].forEach(([d, m, n]) =>
+    W(a.map(([x, y, z]) => [x, y + d * 0.25, z + d * 1.25]).concat([[sxk + 0.5, 27.5 + d * 2.54, zt + 19.5], [sxk, 27.5 + d * 2.54, zt + 16.4]]), 0.7, m, 'Servo lead (' + n + '): 285 mm, about ' + r5(RUN.servo) + ' mm used'));
+}
+// camera USB cable: 4-pin plug on the back of the camera, through the plate, along the duct floor, out the rear grommet
+root.add(reg(bx(4.6, 10, 3.6, xF + 2.4, -8.5, CZ - 11.5, M.white, 0.4), 'wires', 'Camera cable plug (4-pin), on the 1 m cable that comes with the camera', { ex: podEx, wire: true }));
+{
+  const cp = [[xF + 0.3, -8.5, CZ - 11.5], [xF - 3, -6.5, CZ - 9], [BX + 7, -3, 82], [BX - 4, 0, 74], [BX - 9.5, 0, zCam + 4], [BX - 20, 0, zCam], [-BX + 18, 0, zCam], [-BX + 6, 0, zCam + 3], [-BX + 3.5, 0, 88], [-BX + 1.5, 0, 101], [-BX - 4, 0, 106], [xR - 2, 0, 106]];
+  RUN.cam = curveOf(cp).getLength();
+  W(cp, 1.6, M.wireK, 'Camera USB cable: along the duct floor to the rear grommet. About ' + r5(RUN.cam) + ' mm of its 1 m is inside');
+}
+// 12 V: from the XT60's two solder cups, over the shield, into its VIN and GND screws. A short jumper carries 12 V on to the buck converter.
+for (const [y0, y1, m, n] of [[16.0, -2.47, M.wireK, 'ground, black'], [23.2, 2.53, M.wireR, '+12 V, red']]) {
+  TW([[-D.plateX + 4.5, y0, 92], [-D.plateX + 13, y0, 93.5], [-152, y0 * 0.6, 98], [-120, y1 * 1.3, 99], [-62, y1, 99], [-41.5, y1, 96], [-37.2, y1, 89.5], [-40.8, y1, zTerm + 0.4], [xTerm - 0.3, y1, zTerm]], 1.75, m, 'Tether power to the shield (' + n + ', 14 AWG)');
+  TW([[xTerm - 0.2, y1, zTerm - 1.4], [-41.5, y1, zTerm - 3], [-33.5, -4 + y1, TT + 13], [-28.5, -4 + y1, TT + 8.6], [D.buck.x0 + 2.4, -4 + y1, TT + 8.2]], 0.85, m, '12 V jumper from the shield terminal to the buck converter (' + n + ', new 22 AWG wire)');
+  const yo = 5 + (y1 > 0 ? 2.5 : -2.5), yp = -8 + (y1 > 0 ? 2.5 : -2.5);
+  TW([[D.buck.x0 + D.buck.l - 2.4, yo, TT + 8.2], [D.buck.x0 + D.buck.l + 2.5, yo - 1, TT + 9.5], [D.perf.x0 - 2, yp + 2, zt + 4.5], [pcx - 43.4, yp, zt + 3.6]], 0.85, m, '6 V from the buck converter to the perfboard (' + n + ', new 22 AWG wire)');
+}
+// signal jumpers: soldered into the perfboard, run along the tray beside the buck converter and Uno, plug into the shield headers
+const jumpers = [
+  [-1, 63.5,  M.wireY, 'A5: I2C clock (SCL)'], [-1, 60.96, M.wireB, 'A4: I2C data (SDA)'], [-1, 58.42, M.wireW, 'A3: right encoder, white'], [-1, 55.88, M.wireB, 'A2: right encoder, blue'],
+  [-1, 40.64, M.wireK, 'GND'], [-1, 38.1, M.wireR, '5V'],
+  [1, 55.88, M.wireB, 'D3: left encoder, blue'], [1, 50.8, M.wireW, 'D5: left encoder, white']
+];
+const lane = { 1: 0, [-1]: 0 };
+for (const [sd, xstd, m, name] of jumpers) {
+  const k = lane[sd]++, [px, py, pz] = pin(xstd, sd), yl = sd * (30 + k * 1.5), xs = D.perf.x0 + 2.5 + (k % 2) * 2.6, ysv = sd * (29.5 + Math.floor(k / 2) * 2), zl = TT + 2.4;
+  const hump = sd > 0 ? [[20, yl, zl + 2], [9, yl, TT + 10.5], [-9, yl, TT + 10.5], [-20, yl, zl + 2]] : [[0, yl, zl]];   // the digital-side wires hop over the tilt sensor
+  plugBox(2.4, 2.4, 14, px, py, pz, M.black, 'Jumper plug in the shield header, ' + name);
+  TW([[xs, ysv, zt], [xs - 0.4, ysv, zt + 3.4], [D.perf.x0 - 1.6, yl, zt + 1.8], [D.perf.x0 - 5, yl, zl + 1], [D.perf.x0 - 11, yl, zl], ...hump, [-30, yl, zl], [px + 12, yl, zl], [px + 3, sd * 30.6, zl + 3],
+      [px, sd * 30.4, D.unoZ + 12], [px, sd * 30, pz + 4], [px, sd * 27.6, pz + 17.6], [px, py + sd * 0.4, pz + 17.4], [px, py, pz + 14]], 0.6, m, 'Signal jumper, perfboard to Uno ' + name);
+}
+// servo board: 4-wire lead from its control header down to the perfboard, and the channel-0 signal wire
+{
+  const hx = pcx + 29.2;
+  plugBox(2.5, 10.4, 13.5, hx, 14 - 1.27, ptz + 2.5, M.black, 'Plug on the servo board header (ground, clock, data, 5 V)');
+  [[M.wireK, 'ground'], [M.wireY, 'clock (SCL)'], [M.wireB, 'data (SDA)'], [M.wireR, '5 V']].forEach(([m, n], j) => { const y = 14 - 1.27 + (j - 1.5) * 2.54;
+    TW([[hx, y, ptz + 16], [hx + 0.6, y, ptz + 18.6], [hx + 4.2, y, ptz + 12], [hx + 5.2, y, zt + 4], [hx + 5.3, y, zt]], 0.55, m, 'Servo board lead: ' + n); });
+  const cx0 = pcx - 21.6 - 3.81, cy0 = 14 - 5.12;
+  plugBox(2.4, 2.4, 13.5, cx0, cy0, ptz + 2.5, M.black, 'Plug on servo channel 0 (signal pin)');
+  TW([[cx0, cy0, ptz + 16], [cx0, cy0 - 1.2, ptz + 18.4], [cx0 + 0.6, -1, ptz + 9], [cx0 + 1, -4.6, zt + 5], [cx0 + 1, -5, zt]], 0.55, M.wireO, 'Servo signal: channel 0 down to the perfboard, then to the servo header');
+}
+// tilt sensor: STEMMA cable, 4 pins into the socket header at the back of the perfboard
+{
+  const hx = pcx - 41.6;
+  plugBox(2.5, 10.4, 13.5, hx, 14.5, zt + 8.5, M.black, 'Tilt sensor cable pins in the socket header');
+  [[M.wireR, 'red 5 V'], [M.wireK, 'black ground'], [M.wireB, 'blue data'], [M.wireY, 'yellow clock']].forEach(([m, n], j) => { const q = (j - 1.5), y = 14.5 + q * 2.54;
+    TW([[12.9, 34 + q * 0.9, TT + 6.2], [22, 35 + q * 0.9, TT + 7.5], [hx - 16, 30 + q * 0.9, TT + 12], [hx - 6, 20 + q * 1.4, zt + 24], [hx - 0.5, y, zt + 26.5], [hx, y, zt + 22]], 0.5, m, 'Tilt sensor lead (' + n + '), 150 mm STEMMA cable'); });
+}
+// USB: the 1 ft Tripp Lite lead from the panel jack makes one loop over the shield and plugs into the Uno
+{
+  const [ux, uy, uz] = unoP(6.35, -11.35, 5.4), xj = xR + 28;
+  const up = [[ux - 30, uy, uz], [ux - 37, uy + 1.5, uz + 6], [ux - 39, uy + 3, uz + 20], [-140, 15, 102], [-112, 13, 106.5], [-70, 11, 107], [-36, 8, 106], [-23, 0, 105], [-36, -8, 106], [-70, -11, 107], [-112, -13.5, 106.5], [-140, -16, 102], [xj + 9, -16, 95], [xj, -16, 92]];
+  RUN.usb = curveOf(up).getLength();
+  TW(up, 2, M.wireK, 'USB lead from the panel jack to the Uno: the 1 ft (305 mm) Tripp Lite lead, looped once over the shield');
+}
+renderChecks();
+
+// ---------------- corn ----------------
+const corn = new THREE.Group(); root.add(corn);
+{
+  const kg = new THREE.SphereGeometry(1, 10, 7); kg.scale(4.6, 3.6, 2.3);
+  const n = LITE ? 600 : (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 820) ? 7000 : 15000;
+  const km = new THREE.InstancedMesh(kg, new THREE.MeshStandardMaterial({ roughness: 0.5, envMapIntensity: 0.5 }), n);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color(); let i = 0;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  while (i < n) {
+    const x = (rnd() * 2 - 1) * 660, y = (rnd() * 2 - 1) * 500; const d = (x / 660) ** 2 + (y / 500) ** 2;
+    if (d > 1 || rnd() < d ** 3) continue;
+    e.set(rnd() * 0.8, rnd() * 0.8, rnd() * Math.PI * 2); q.setFromEuler(e);
+    m4.compose(V(x + 30, y, 4 + rnd() * 3.5), q, V(1, 1, 1)); km.setMatrixAt(i, m4);
+    col.setHSL(0.088 + rnd() * 0.022, 0.92, 0.35 + rnd() * 0.1); km.setColorAt(i, col); i++;
+  }
+  km.receiveShadow = true; km.castShadow = false; corn.add(km);
+  const bed = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ color: 0xa06a14, roughness: 0.9 })); bed.scale.set(670, 510, 1); bed.position.set(30, 0, 3.5); bed.receiveShadow = true; corn.add(bed);
+}
+const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: 0.18 })); shadowCatcher.receiveShadow = true; shadowCatcher.visible = false; root.add(shadowCatcher);
+
+// ---------------- vendor parts (real 3D files from the V1 model) ----------------
+const loadbar = document.getElementById('loadbar'), loadfill = document.getElementById('loadfill'), loadtext = document.getElementById('loadtext');
+async function gunzipText(res) {
+  const total = +res.headers.get('content-length') || 3829264; const reader = res.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.byteLength; loadfill.style.width = Math.min(100, 100 * n / total).toFixed(1) + '%'; loadtext.textContent = `Loading the model… ${(n / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`; }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  const bin = atob(new TextDecoder().decode(all)); const gz = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
+  if ('DecompressionStream' in window) return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const fflate = await import('./rover-fflate.js'); return fflate.gunzipSync(gz).buffer;
+}
+const vendorMats = {};
+function vmat(hex) {
+  if (!vendorMats[hex]) { const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl); const metal = hsl.s < 0.12 && hsl.l > 0.3;
+    vendorMats[hex] = new THREE.MeshStandardMaterial({ color: c, metalness: metal ? 0.75 : 0.05, roughness: metal ? 0.32 : 0.55 }); }
+  return vendorMats[hex];
+}
+function addVendor(assets, key, parent, matrix, part, label, ex, opts = {}) {
+  for (const { geo, hex } of assets[key] || []) { const m = new THREE.Mesh(geo, vmat(hex)); m.matrixAutoUpdate = false; m.matrix.copy(matrix); parent.add(reg(m, part, label, Object.assign({ ex }, opts))); }
+}
+const TR = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+const RZ = a => new THREE.Matrix4().makeRotationZ(a);
+async function loadVendor() {
+  try {
+    const res = await fetch('rover2-parts.txt'); if (!res.ok) throw new Error(res.status);
+    const buf = await gunzipText(res); loadtext.textContent = 'Building parts…'; await new Promise(r => setTimeout(r, 16));
+    const assets = {};
+    for (const [part, hex, off, nv, ioff, ni, isz, lo, span] of VENDOR) {
+      const q = new Uint16Array(buf, off, nv * 3), pos = new Float32Array(nv * 3);
+      for (let i = 0; i < nv * 3; i += 3) { pos[i] = lo[0] + q[i] / 65535 * span[0]; pos[i + 1] = lo[1] + q[i + 1] / 65535 * span[1]; pos[i + 2] = lo[2] + q[i + 2] / 65535 * span[2]; }
+      const idx = isz === 2 ? new Uint16Array(buf, ioff, ni) : new Uint32Array(buf, ioff, ni);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx.slice(), 1)); g.computeVertexNormals();
+      (assets[part] = assets[part] || []).push({ geo: g, hex });
+    }
+    for (const s of [1, -1]) {
+      const { piv, fix, ex, exIn } = drums[s];
+      const mm = RZ(Math.PI).premultiply(TR(-128.5 + S, 0, 0));   // motor face, shaft toward the rear
+      addVendor(assets, 'motor', fix, mm, 'motor', 'goBILDA 5203 motor (real 3D file, 37.5 mm at its widest)', exIn);
+      addVendor(assets, 'motorshaft', piv, mm, 'motor', 'Motor output shaft, 8 mm REX', ex);
+      addVendor(assets, 'hub', piv, RZ(Math.PI).premultiply(TR(-139.2 + S, 0, 0)), 'hub', 'goBILDA 1309 Sonic Hub', ex);
+      addVendor(assets, 'bearing', piv, RZ(Math.PI).premultiply(TR(-170.8 + S, 0, 0)), 'b1600', 'goBILDA 1600 bearing, 8 × 22 × 7', ex);
+      addVendor(assets, 'rexshaft', fix, RZ(Math.PI).premultiply(TR(-160 + S, 0, 0)), 'stub', 'goBILDA 2106 REX stub axle (fixed)', ex);
+      addVendor(assets, 'collar', fix, RZ(Math.PI).premultiply(TR(-180.4 + S, 0, 0)), 'collar', 'goBILDA 2910 collar', ex);
+    }
+    const unoM = RZ(Math.PI).premultiply(TR(D.unoX, 0, D.unoZ));   // USB toward the rear panel
+    addVendor(assets, 'uno', T, unoM, 'uno', 'Arduino Uno R3', trayEx, { chk: true, tag: 'uno' });
+    addVendor(assets, 'shield', T, unoM, 'uno', 'Pololu dual VNH5019 shield', trayEx, { chk: true, tag: 'uno' });
+    addVendor(assets, 'imu', T, TR(0, 34, TT + 3), 'imu', 'LSM6DSOX tilt sensor', trayEx, { chk: true, tag: 'imu' });
+    // XT60 in the rear plate: long side level, mating end out the back
+    const xm = new THREE.Matrix4().makeRotationX(Math.PI / 2).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)).premultiply(TR(-D.plateX, 19.6 + 3.6, 92));
+    addVendor(assets, 'xt60m', root, xm, 'xt60', 'XT60 connector in the rear plate (tether power)', rearEx);
+    loadbar.hidden = true; document.getElementById('fallback')?.remove(); applyLook(); window.__ready = true;
+  } catch (e) { loadtext.textContent = 'Could not load the vendor parts (' + e.message + '). The rest of the model still works; reload to try again.'; document.getElementById('fallback')?.remove(); window.__ready = true; }
+}
+
+// ---------------- dimensions ----------------
+const dims = new THREE.Group(); root.add(dims); const dimMat = new THREE.LineBasicMaterial(); const labels = [];
+function seg(a, b) { dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), dimMat)); }
+function dim(a, b, ext, big, small, nudge = V(0, 0, 0)) {
+  seg(a, b); if (ext) { seg(ext[0], a); seg(ext[1], b); }
+  const dir = b.clone().sub(a).normalize(), o = Math.abs(dir.z) > 0.9 ? V(5, 0, 0) : V(0, 0, 5), tk = dir.clone().multiplyScalar(4);
+  [a, b].forEach(p => seg(p.clone().sub(tk).sub(o), p.clone().add(tk).add(o)));
+  const el = document.createElement('div'); el.className = 'dim'; el.textContent = big; const sm = document.createElement('small'); sm.textContent = small; el.append(sm);
+  const lab = new CSS2DObject(el); lab.position.copy(a.clone().add(b).multiplyScalar(0.5).add(nudge)); dims.add(lab); labels.push(lab);
+}
+const HW = D.drumY + D.flightOD / 2;
+const PL = D.plateX + D.plateT;
+dim(V(-PL, HW + 60, 0), V(PL, HW + 60, 0), [V(-PL, HW, 0), V(PL, HW, 0)], Math.round(2 * PL) + ' mm', 'plate to plate', V(0, 0, 14));
+dim(V(-PL - 72, -HW, 0), V(-PL - 72, HW, 0), [V(-PL - 7, -HW, 0), V(-PL - 7, HW, 0)], '398 mm', 'across the flights', V(0, 0, 14));
+dim(V(-PL - 39, 120, 0), V(-PL - 39, 120, 190), [V(-PL, 120, 0), V(-PL, 30, 190)], '190 mm', 'to the handle');
+dim(V(-60, HW + 26, 0), V(-60, HW + 26, 133), [V(-60, HW, 0), V(-60, HW, 133)], 'Ø133', 'flights');
+dim(V(120, -W2, 132), V(120, W2, 132), [V(120, -W2, D.wallTop), V(120, W2, D.wallTop)], '108 mm', 'base width', V(0, 0, 12));
+
+// ---------------- parts table, filters and hiding (the same mechanics as the Rover V1 viewer) ----------------
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const tbody = document.getElementById('bom-body'); const rowEls = {}, grpEls = {}; let lastCat = null, selRow = null, selCat = null, picked = null;
+const catOn = {}, rowHidden = new Set(), keyHidden = new Set(), catOf = u => (PARTS[u.part] || [])[0];
+const clearMarks = () => Object.values(rowEls).forEach(el => el.classList.remove('mark'));
+const unhideBtn = document.getElementById('c-unhide');
+function syncHidden() { const n = rowHidden.size + keyHidden.size; unhideBtn.hidden = n === 0; unhideBtn.textContent = `Show hidden parts (${n})`; }
+unhideBtn.addEventListener('click', () => { rowHidden.clear(); keyHidden.clear(); Object.keys(rowEls).forEach(k => setEye(k, true)); syncHidden(); applyLook(); });
+// group filter buttons under the viewer
+const catBox = document.getElementById('cats');
+for (const k of Object.keys(CATS)) {
+  catOn[k] = true; const b = document.createElement('button'); b.id = 'cat-' + k; b.setAttribute('aria-pressed', 'true'); b.append(CAT_SHORT[k]);
+  const c = document.createElement('span'); c.className = 'n'; c.textContent = Object.values(PARTS).filter(q => q[0] === k).length; b.append(c);
+  b.addEventListener('click', () => { catOn[k] = !catOn[k]; syncCats(); applyLook(); }); catBox.append(b);
+}
+function syncCats() { for (const k of Object.keys(CATS)) document.getElementById('cat-' + k).setAttribute('aria-pressed', catOn[k]); }
+function setCats(fn) { for (const k of Object.keys(CATS)) catOn[k] = fn(k); syncCats(); applyLook(); }
+document.getElementById('c-all').addEventListener('click', () => setCats(() => true));
+document.getElementById('c-printed').addEventListener('click', () => setCats(k => k === 'print' || k === 'tpu'));
+document.getElementById('c-bought').addEventListener('click', () => setCats(k => k !== 'print' && k !== 'tpu' && k !== 'laser'));
+// rows, grouped in the order of CATS
+for (const [key, [cat, qty, name, note, src]] of Object.entries(PARTS).sort((a, b) => Object.keys(CATS).indexOf(a[1][0]) - Object.keys(CATS).indexOf(b[1][0]))) {
+  if (cat !== lastCat) { const g = document.createElement('tr'); g.className = 'grp'; g.tabIndex = 0; const td = document.createElement('td'); td.colSpan = 5; td.textContent = CATS[cat]; g.append(td); tbody.append(g); lastCat = cat; grpEls[cat] = g;
+    const goC = () => selectCat(selCat === cat ? null : cat); g.addEventListener('click', goC); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goC(); } }); }
+  const tr = document.createElement('tr'); tr.className = 'row'; tr.tabIndex = 0; tr.setAttribute('aria-label', name + ', show in the viewer');
+  const ec = document.createElement('td'); ec.className = 'eyecell'; const eb = document.createElement('button'); eb.className = 'eye'; eb.type = 'button';
+  eb.addEventListener('click', e => { e.stopPropagation(); if (rowHidden.has(key)) rowHidden.delete(key); else rowHidden.add(key); setEye(key, !rowHidden.has(key)); syncHidden(); applyLook(); });
+  eb.addEventListener('keydown', e => e.stopPropagation()); ec.append(eb); tr.append(ec);
+  [qty, name, note, src].forEach((t, j) => { const td = document.createElement('td'); if (j === 0) td.className = 'num'; td.textContent = t; tr.append(td); });
+  const go = () => selectRow(selRow === key ? null : key);
+  tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  tbody.append(tr); rowEls[key] = tr; setEye(key, true);
+}
+function setEye(key, visible) {
+  const tr = rowEls[key]; if (!tr) return; const b = tr.querySelector('.eye');
+  b.innerHTML = visible ? EYE : EYE_OFF; b.setAttribute('aria-pressed', visible ? 'true' : 'false'); b.setAttribute('aria-label', (visible ? 'Hide ' : 'Show ') + PARTS[key][2]);
+  b.title = visible ? 'Hide in the viewer' : 'Show in the viewer'; tr.classList.toggle('off', !visible);
+}
+function selectCat(cat) {
+  selCat = cat; selRow = null; picked = null; clearMarks();
+  Object.values(rowEls).forEach(el => el.classList.remove('sel')); Object.entries(grpEls).forEach(([k, el]) => el.classList.toggle('sel', k === cat));
+  if (cat) { if (!catOn[cat]) { catOn[cat] = true; syncCats(); } const list = meshes.filter(m => catOf(m.userData) === cat && m.userData.tag !== 'env'); info.innerHTML = '<b></b> '; info.querySelector('b').textContent = CATS[cat] + '.'; info.append('Every part in this group is lit up in gold. Click the heading again to clear.'); frame(list); }
+  else info.textContent = 'Tap any part to see what it is.';
+  applyLook();
+}
+function selectRow(key) {
+  selRow = key; selCat = null; picked = null; clearMarks(); Object.values(grpEls).forEach(el => el.classList.remove('sel'));
+  Object.entries(rowEls).forEach(([k, el]) => el.classList.toggle('sel', k === key));
+  if (key) { const q = PARTS[key]; if (!catOn[q[0]]) { catOn[q[0]] = true; syncCats(); } info.innerHTML = '<b></b> '; info.querySelector('b').textContent = q[2] + '.'; info.append(`Lit up in gold with everything else faded. ${q[3]} Click the row again to clear.`); frame(meshes.filter(m => m.userData.part === key && m.userData.tag !== 'env')); }
+  else info.textContent = 'Tap any part to see what it is.';
+  applyLook();
+}
+
+// ---------------- look, picking, toggles ----------------
+let showDims = false, inside = false, spinOn = false, moves = false, ex = 0, exTarget = 0, sxv = 0, sxTarget = 0, cornOn = true, coverOn = true, liftOn = true;
+const legendList = [['#9aa3ad', 'Aluminium'], ['#222428', 'Printed PETG'], ['#34383f', 'TPU'], ['#eceae3', 'PVC'], ['#d2531c', 'Tines'], ['#cccfd4', 'goBILDA parts'], ['#1a5c2e', 'Electronics'], ['#f2c230', 'Solder joints'], ['#19b3a6', 'Sleeve keys']];
+const legendMoves = [['#e0762a', 'Moves: spins with a drum or swings with the tines'], ['#b9bec4', 'Stays still']];
+const lg = document.getElementById('legend');
+function setLegend(list) { lg.textContent = ''; for (const [c, t] of list) { const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'sw'; i.style.background = c; s.append(i, t); lg.append(s); } }
+setLegend(legendList);
+const moveMat = std(0xe0762a, { roughness: 0.5, side: THREE.DoubleSide }), stillMat = std(0xb9bec4, { roughness: 0.75, side: THREE.DoubleSide });
+const movers = new Set([drums[1].piv, drums[-1].piv, tines]);
+function isMoving(m) { let q = m.parent; while (q) { if (movers.has(q)) return true; q = q.parent; } return false; }
+function applyLook() {
+  for (const m of meshes) {
+    const u = m.userData; if (u.tag === 'env') continue;
+    const lit = m === picked || (selRow && u.part === selRow) || (selCat && catOf(u) === selCat);
+    const fm = x => (u.mat.clippingPlanes === cutPlanes ? clipped(x) : x);
+    m.material = lit ? pickMat : (selRow || selCat ? ghostMat : (moves && u.tag !== 'cover' ? fm(isMoving(m) ? moveMat : stillMat) : u.mat));
+    const basic = !(u.wire && ex > 0.02) && !(u.tag === 'cover' && !coverOn && !lit) && !(u.tag === 'lift' && !liftOn);
+    const shown = catOn[catOf(u)] !== false, userHid = rowHidden.has(u.part) || keyHidden.has(u.key);
+    m.visible = basic && ((shown && !userHid) || (!!selRow && u.part === selRow));
+  }
+  if (inside) { if (!cutPlanes.length) cutPlanes.push(cutPlane); } else cutPlanes.length = 0;
+  clipCache.forEach(c => (c.needsUpdate = true));
+}
+function syncVis() { const d = showDims && ex < 0.01 && !selRow && !selCat; dims.visible = d; labels.forEach(l => (l.visible = d)); corn.visible = cornOn && ex < 0.01 && sxv < 0.01; shadowCatcher.visible = !corn.visible; }
+function toggle(id, fn) { const b = document.getElementById(id); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on, b); applyLook(); syncVis(); }); }
+toggle('t-dims', on => (showDims = on));
+toggle('t-inside', on => (inside = on));
+toggle('t-cover', (on, b) => { coverOn = on; b.textContent = on ? 'Cover on' : 'Cover off'; });
+toggle('t-spin', on => (spinOn = on));
+toggle('t-moves', on => { moves = on; setLegend(on ? legendMoves : legendList); });
+toggle('t-explode', on => { exTarget = on ? 1 : 0; if (reduce) ex = exTarget; });
+toggle('t-sleeve', on => { sxTarget = on ? 1 : 0; if (reduce) sxv = sxTarget; });
+toggle('t-corn', on => (cornOn = on));
+toggle('t-lift', on => (liftOn = on));
+toggle('t-tine', (on, b) => { tineTarget = on ? 0 : -1.15; b.textContent = on ? 'Tines down' : 'Tines up'; if (reduce) tineAng = tineTarget; });
+
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => (down = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(meshes.filter(m => m.visible && m.userData.tag !== 'env'), false)
+    .filter(h => !(inside && h.object.material.clippingPlanes === cutPlanes && cutPlane.distanceToPoint(h.point) < 0));
+  // look through the clear cover: prefer the first hit that isn't the cover, unless only the cover was hit
+  picked = (hits.find(h => h.object.userData.tag !== 'cover') || hits[0] || {}).object || null;
+  selRow = null; selCat = null; clearMarks(); Object.values(rowEls).forEach(el => el.classList.remove('sel')); Object.values(grpEls).forEach(el => el.classList.remove('sel'));
+  if (picked) {
+    const u = picked.userData, q = PARTS[u.part]; info.innerHTML = '<b></b> '; info.querySelector('b').textContent = u.label + '.'; info.append(q ? `${q[3]} In the table: ${q[2]} (${CATS[q[0]]}).` : '');
+    if (rowEls[u.part]) rowEls[u.part].classList.add('mark');
+    const hb = document.createElement('button'); hb.className = 'mini'; hb.type = 'button'; hb.textContent = 'Hide this part'; const key = u.key;
+    hb.addEventListener('click', () => { keyHidden.add(key); picked = null; clearMarks(); info.textContent = 'Part hidden. "Show hidden parts" under the viewer brings it back.'; syncHidden(); applyLook(); });
+    info.append(hb);
+  } else info.textContent = 'Tap any part to see what it is.';
+  applyLook();
+});
+
+// ---------------- views ----------------
+const VIEWS = {
+  iso: [[600, 350, -660], [10, 70, 0]], elec: [[250, 430, -300], [-5, 78, 0]], front: [[1100, 140, 0], [0, 90, 0]], side: [[0, 120, -1100], [0, 90, 0]],
+  top: [[0, 1200, 0.1], [0, 0, 0]], rear: [[-800, 310, -440], [-60, 90, 0]], drum: [[150, 230, -760], [-30, 70, -118]]
+};
+let tween = null;
+function goView(k) { const [p, t] = VIEWS[k]; const p1 = V(...p), t1 = V(...t); if (reduce || LITE) { camera.position.copy(p1); controls.target.copy(t1); return; } tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, start: performance.now(), dur: 650 }; }
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.view === 'drum' && !inside) document.getElementById('t-inside').click();
+  if (['elec', 'top'].includes(b.dataset.view) === liftOn) document.getElementById('t-lift').click();   // the tether hangs over the electronics, so hide it in those two views
+  goView(b.dataset.view); document.querySelectorAll('#views button').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+function frame(list) {
+  scene.updateMatrixWorld(true); const box = new THREE.Box3(); list.forEach(m => box.expandByObject(m)); if (box.isEmpty()) return;
+  const c = box.getCenter(V()), r = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 25);
+  const dir = camera.position.clone().sub(controls.target).normalize(), dist = Math.min(1600, r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.3);
+  const p1 = c.clone().add(dir.multiplyScalar(dist)); if (reduce || LITE) { camera.position.copy(p1); controls.target.copy(c); return; }
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1: c, start: performance.now(), dur: 650 };
+}
+camera.position.set(...VIEWS.iso[0]); controls.target.set(...VIEWS.iso[1]);
+
+function applyTheme() { dimMat.color.set(css('--dim')); }
+applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); labelRenderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(wrap); resize();
+applyLook(); syncVis();
+if (LITE) window.__rover = { THREE, meshes, scene, D, coverInnerZ, root, camera, controls, RUN, sleeveCheck };
+const ease = t => 1 - Math.pow(1 - t, 3);
+let spin = 0, lastT = performance.now(), lastEx = -1, lastSx = -1;
+const tmpM = new THREE.Matrix4();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (tween) { const k = Math.min(1, (now - tween.start) / tween.dur), e = ease(k); camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1) tween = null; }
+  if (Math.abs(ex - exTarget) > 0.001) { ex += (exTarget - ex) * (LITE ? 1 : 0.12); if (Math.abs(ex - exTarget) < 0.002) ex = exTarget; }
+  if (Math.abs(sxv - sxTarget) > 0.001) { sxv += (sxTarget - sxv) * (LITE ? 1 : 0.12); if (Math.abs(sxv - sxTarget) < 0.002) sxv = sxTarget; }
+  if (ex !== lastEx || sxv !== lastSx) {
+    for (const m of meshes) { const u = m.userData;
+      if (m.matrixAutoUpdate) { if (!u.base) u.base = m.position.clone(); m.position.copy(u.base).addScaledVector(u.ex, ex); if (u.sx) m.position.addScaledVector(u.sx, sxv); }
+      else { if (!u.mbase) u.mbase = m.matrix.clone(); m.matrix.copy(u.mbase).premultiply(tmpM.makeTranslation(u.ex.x * ex, u.ex.y * ex, u.ex.z * ex)); } }
+    if ((ex > 0.02) !== (lastEx > 0.02)) applyLook();
+    lastEx = ex; lastSx = sxv; syncVis();
+  }
+  if (spinOn && !reduce) spin += dt * (117 / 60) * 2 * Math.PI / 4;
+  drums[1].piv.rotation.x = spin; drums[-1].piv.rotation.x = -spin;
+  tineAng += (tineTarget - tineAng) * (reduce || LITE ? 1 : 0.1); tines.rotation.y = tineAng;
+  controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
+});
+// ---------------- product-page hero (the only way this viewer is used on the site) ----------------
+// As built, V2 has no servo board and no tilt sensor, so those parts of the Nov 15 model are hidden. The tether is a concept, so it is off.
+rowHidden.add('pca'); rowHidden.add('imu');
+if (liftOn) document.getElementById('t-lift').click();
+document.getElementById('t-tine').click();   // tines up, as in the photo this view copies
+tineAng = tineTarget;
+M.alu.color.set(0xd2d6da); M.alu.metalness = 0.35; M.alu.roughness = 0.48;   // brushed aluminium reads bright in the photos
+controls.enableZoom = false; controls.enablePan = false; controls.maxPolarAngle = Math.PI * 0.46;
+
+// the close view copies the photo of the real rover in its tub: low, at the front corner on the servo side. The far view is for the pulled-apart model.
+const HERO = { near: [[530, 285, -400], [140, 72, -30]], far: [[742, 560, -1025], [20, 150, 0]] };
+{ const q = new URLSearchParams(location.search).get('cam'); if (q) { const n = q.split(',').map(Number); HERO.near = [n.slice(0, 3), n.slice(3, 6)]; } }
+function heroFit() { return Math.max(1, (16 / 8.6) / (innerWidth / innerHeight)); }   // a narrower frame than the desktop one: stand further back so the rover still fits
+function heroView(k) { const [p, t] = HERO[k], p1 = V(...p), t1 = V(...t); p1.sub(t1).multiplyScalar(heroFit()).add(t1);
+  if (reduce || LITE) { camera.position.copy(p1); controls.target.copy(t1); return; }
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, start: performance.now(), dur: 900 }; }
+{ const [p, t] = HERO.near; camera.position.set(...p); controls.target.set(...t); camera.position.sub(controls.target).multiplyScalar(heroFit()).add(controls.target); }
+{ const b = document.getElementById('h-apart'); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Put together' : 'Pull apart'; document.getElementById('t-explode').click(); heroView(on ? 'far' : 'near'); }); }
+if (CAP) { document.getElementById('t-corn').click(); document.querySelector('.h-ui').hidden = true; }
+if (LITE) window.__hero = { setEx: v => { ex = exTarget = v; }, tines: v => { tineAng = tineTarget = v; }, look: () => { applyLook(); syncVis(); }, rowHidden, keyHidden };
+applyLook(); syncVis();
+loadVendor();
+</script>
+
+
+</body>
+</html>
